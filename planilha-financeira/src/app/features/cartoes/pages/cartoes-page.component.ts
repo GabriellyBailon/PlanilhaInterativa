@@ -32,6 +32,10 @@ import {
 export class CartoesPageComponent implements OnInit {
   private readonly facade = inject(CartoesFacade);
   private readonly changeDetector = inject(ChangeDetectorRef);
+  private readonly comparadorNomes = new Intl.Collator('pt-BR', {
+    sensitivity: 'base',
+    numeric: true,
+  });
 
   @ViewChild('modalAviso')
   set modalAviso(dialogo: ElementRef<HTMLDialogElement> | undefined) {
@@ -55,6 +59,9 @@ export class CartoesPageComponent implements OnInit {
   diaVencimentoNovo = 1;
   faturaNova = 0;
   mensagemConfirmacao = '';
+  modoVisualizacao: 'grade' | 'lista' = 'grade';
+  ordenacaoCartoes: 'nome' | 'fatura' | 'limite' = 'nome';
+  cartaoSelecionadoId: number | null = null;
   private acaoConfirmada: (() => void) | null = null;
 
   get cartoes(): CartaoCredito[] {
@@ -62,6 +69,38 @@ export class CartoesPageComponent implements OnInit {
   }
   set cartoes(value: CartaoCredito[]) {
     this.facade.cartoes = value;
+  }
+
+  get cartaoSelecionado(): CartaoCredito | undefined {
+    return (
+      this.cartoes.find((cartao) => cartao.id === this.cartaoSelecionadoId) ??
+      this.cartoesOrdenados[0]
+    );
+  }
+
+  get cartoesOrdenados(): CartaoCredito[] {
+    return [...this.cartoes].sort((a, b) => {
+      if (this.ordenacaoCartoes === 'fatura') {
+        return (
+          this.faturaProjetadaDoCartao(b) - this.faturaProjetadaDoCartao(a) ||
+          this.comparadorNomes.compare(a.nome, b.nome)
+        );
+      }
+
+      if (this.ordenacaoCartoes === 'limite') {
+        return b.limite - a.limite || this.comparadorNomes.compare(a.nome, b.nome);
+      }
+
+      return this.comparadorNomes.compare(a.nome, b.nome);
+    });
+  }
+
+  get cartoesVisiveis(): CartaoCredito[] {
+    if (this.modoVisualizacao === 'grade') {
+      return this.cartoesOrdenados;
+    }
+
+    return this.cartaoSelecionado ? [this.cartaoSelecionado] : [];
   }
 
   get limiteTotal(): number {
@@ -99,6 +138,10 @@ export class CartoesPageComponent implements OnInit {
 
   trackByCartao(_index: number, cartao: CartaoCredito): number {
     return cartao.id;
+  }
+
+  selecionarCartao(id: number): void {
+    this.cartaoSelecionadoId = id;
   }
 
   cadastrarCartao(): void {

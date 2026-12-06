@@ -78,7 +78,8 @@
 }
 
 .cadastro-cartao,
-.colunas {
+.colunas,
+.lista-navegacao-cartoes {
   margin-bottom: 1.25rem;
 }
 
@@ -145,10 +146,75 @@
   cursor: not-allowed;
 }
 
-.colunas {
+.colunas--grade {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1rem;
+}
+
+.colunas--selecionado {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.controles-visualizacao,
+.lista-navegacao-cartoes {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.barra-controles-cartoes {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.controle-ordenacao {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.controle-ordenacao select {
+  min-width: 10rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.controles-visualizacao button,
+.lista-navegacao-cartoes button {
+  padding: 0.5rem 0.875rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.controles-visualizacao button.ativo,
+.lista-navegacao-cartoes button.ativo {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.controles-visualizacao button:focus-visible,
+.lista-navegacao-cartoes button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 .vazio-cartoes {
@@ -245,7 +311,13 @@
     font-size: 1.5rem;
   }
 
-  .colunas {
+  .colunas--grade {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .colunas--grade {
     grid-template-columns: 1fr;
   }
 

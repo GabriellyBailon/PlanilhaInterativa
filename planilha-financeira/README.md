@@ -36,6 +36,8 @@ O nome da planilha aceita até **80 caracteres**. Para exportar, informe um nome
 
 - Página em `/cartoes` para cadastrar um ou mais cartões (comece pelo primeiro)
 - Cada cartão guarda **nome**, **limite**, **dia de vencimento** (1 a 31), **fatura atual** e compras parceladas
+- Com mais de um cartão, alterne entre a **grade** (até três por linha, adaptável a telas menores) e a visualização **por nome**, que mostra um cartão selecionado por vez. É possível ordenar por **nome (A–Z)**, **maior fatura projetada** ou **maior limite**
+- A cor do título é identificada pelo nome do cartão: Nubank/Nu em roxo; Itaú e Inter em laranja; Santander e Bradesco em vermelho; Banco do Brasil/Ourocard em amarelo; Mercado Pago em azul claro; PicPay em verde claro; Sofisa em azul-esverdeado; Caixa em azul; C6 em grafite; Neon em azul-arroxeado; Sicoob e Sicredi em verde. A identificação ignora maiúsculas e acentos; nomes não reconhecidos mantêm a cor padrão
 - O resumo mostra **limite total**, **fatura total estimada** e **limite disponível**. A fatura estimada soma a fatura atual às parcelas mensais das compras, arredondadas para centavos; o limite disponível desconta da soma dos limites a fatura atual e o valor total das compras parceladas
 - Compras parceladas podem ser cadastradas com descrição, valor total e número de parcelas, e removidas com confirmação. Os dados do cartão podem ser atualizados; cartões podem ser excluídos e todos os cartões podem ser apagados, sempre com confirmação
 - A tela atual não oferece cadastro ou gerenciamento de gastos individuais

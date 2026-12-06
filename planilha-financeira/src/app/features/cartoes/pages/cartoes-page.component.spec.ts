@@ -38,6 +38,52 @@ describe('Página de cartões de crédito', () => {
     expect(pagina.trackByCartao(0, cartao)).toBe(1);
   });
 
+  it('alterna entre a grade e a seleção de cartões pelo nome', () => {
+    const segundoCartao = { ...cartao, id: 2, nome: 'Itaú' };
+    const fixture = TestBed.createComponent(CartoesPageComponent);
+    const pagina = fixture.componentInstance;
+    pagina.cartoes = [cartao, segundoCartao];
+    fixture.detectChanges();
+
+    expect(pagina.cartoesVisiveis).toEqual([segundoCartao, cartao]);
+    expect(fixture.nativeElement.querySelector('.colunas--grade')).toBeTruthy();
+
+    const botoesVisualizacao = fixture.nativeElement.querySelectorAll(
+      '.controles-visualizacao button',
+    );
+    botoesVisualizacao[1].click();
+    fixture.detectChanges();
+    expect(pagina.cartoesVisiveis).toEqual([segundoCartao]);
+    expect(fixture.nativeElement.querySelectorAll('.lista-navegacao-cartoes button').length).toBe(2);
+
+    fixture.nativeElement.querySelectorAll('.lista-navegacao-cartoes button')[1].click();
+    fixture.detectChanges();
+    expect(pagina.cartoesVisiveis).toEqual([cartao]);
+    expect(fixture.nativeElement.querySelector('.colunas--selecionado h2').textContent).toContain(
+      'Nubank',
+    );
+  });
+
+  it('ordena os cartões por nome, maior fatura e maior limite sem alterar os dados originais', () => {
+    const cartoes = [
+      { ...cartao, id: 1, nome: 'Zeta', limite: 500, valorFatura: 400, gastos: [], compras: [] },
+      { ...cartao, id: 2, nome: 'Ágata', limite: 1000, valorFatura: 50, gastos: [], compras: [] },
+      { ...cartao, id: 3, nome: 'Beta', limite: 3000, valorFatura: 200, gastos: [], compras: [] },
+    ];
+    const fixture = TestBed.createComponent(CartoesPageComponent);
+    const pagina = fixture.componentInstance;
+    pagina.cartoes = cartoes;
+
+    expect(pagina.cartoesOrdenados.map(({ id }) => id)).toEqual([2, 3, 1]);
+
+    pagina.ordenacaoCartoes = 'fatura';
+    expect(pagina.cartoesVisiveis.map(({ id }) => id)).toEqual([1, 3, 2]);
+
+    pagina.ordenacaoCartoes = 'limite';
+    expect(pagina.cartoesVisiveis.map(({ id }) => id)).toEqual([3, 2, 1]);
+    expect(pagina.cartoes.map(({ id }) => id)).toEqual([1, 2, 3]);
+  });
+
   it('cadastra um cartão válido e rejeita cadastro incompleto', () => {
     const fixture = TestBed.createComponent(CartoesPageComponent);
     const pagina = fixture.componentInstance;

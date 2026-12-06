@@ -169,6 +169,8 @@ O modelo e a persistência ainda mantêm `gastos`, mas a interface atual não ex
 
 - Página para cadastrar cartões com nome, limite, dia de vencimento e fatura atual.
 - A estrutura é repetível: a página renderiza um componente por cartão (`CartaoItemComponent`); o cadastro começa por um cartão e permite incluir outros.
+- Com mais de um cartão, a página oferece grade de até três cartões por linha (responsiva) ou navegação por nome com um cartão selecionado; a ordenação padrão é alfabética e também pode ser por maior fatura projetada ou maior limite.
+- A cor do título é inferida do nome do cartão, sem diferenciar caixa ou acentos: Nubank/Nu roxo; Itaú e Inter laranja; Santander e Bradesco vermelho; Banco do Brasil/Ourocard amarelo; Mercado Pago azul claro; PicPay verde claro; Sofisa azul-esverdeado; Caixa azul; C6 grafite; Neon azul-arroxeado; Sicoob e Sicredi verde. Nomes não reconhecidos usam a cor padrão.
 - Resumo no topo: limite total, fatura total estimada e limite disponível. A fatura estimada soma a fatura atual às parcelas mensais arredondadas para centavos; o limite comprometido soma a fatura atual ao valor total das compras parceladas.
 - Compras parceladas podem ser adicionadas com descrição, valor total e número de parcelas, e removidas com confirmação. Os dados do cartão podem ser atualizados; a remoção de cartões e a ação de limpar tudo também pedem confirmação.
 - Cada cartão mostra indicadores de fatura estimada e limite comprometido. A tela atual não expõe operações sobre gastos individuais, embora o modelo e a persistência ainda mantenham esses dados.
@@ -280,6 +282,7 @@ Registre aqui cada feature ou ajuste relevante (mais recente no topo).
 
 | Data | Tipo | Descrição | Arquivos principais |
 |------|------|-----------|---------------------|
+| 2026-12-06 | Feature/Docs | Melhorias na visualização de cartões: grade responsiva limitada a três por linha, seleção por nome, ordenação por nome/fatura/limite e cores de título por banco identificado | `src/app/features/cartoes/`, `planilha-financeira/README.md`, `planilha-financeira/docs/arquitetura.md`, `CONTEXTO.md` |
 | 2026-12-06 | Feature | Página de cartões de crédito (limite, vencimento, fatura projetada e compras parceladas) com cadastro repetível e menu entre Planilha e Cartões | `src/app/features/cartoes/`, `src/app/shared/components/menu-principal/`, `app.routes.ts`, `app.component.*`, `README.md`, `CONTEXTO.md` |
 | 2026-11-14 | Testes/Docs | Ampliação da suíte para 103 testes; cobertura registrada em 99,4% de instruções, 95,37% de ramificações, 100% de funções e 99,38% de linhas; definição de mínimo de 90% por métrica e testes em pt-BR | `planilha-financeira/docs/padroes-de-testes.md`, `src/app/**/*.spec.ts`, `planilha-financeira/README.md`, `CONTEXTO.md` |
 | 2026-11-14 | Docs | Criação da documentação de arquitetura com camadas, responsabilidades, fluxos de dados, persistência, CSV e gráfico | `planilha-financeira/docs/arquitetura.md`, `planilha-financeira/README.md`, `CONTEXTO.md` |

@@ -22,6 +22,54 @@
   color: var(--color-economy);
 }
 
+.coluna h2.nome-cartao--nubank {
+  color: #820ad1;
+}
+
+.coluna h2.nome-cartao--itau {
+  color: #e85d04;
+}
+
+.coluna h2.nome-cartao--inter {
+  color: #ff7a00;
+}
+
+.coluna h2.nome-cartao--vermelho {
+  color: #c62828;
+}
+
+.coluna h2.nome-cartao--caixa {
+  color: #005ca9;
+}
+
+.coluna h2.nome-cartao--c6 {
+  color: #343a40;
+}
+
+.coluna h2.nome-cartao--neon {
+  color: #635bff;
+}
+
+.coluna h2.nome-cartao--cooperativa {
+  color: #198754;
+}
+
+.coluna h2.nome-cartao--banco-do-brasil {
+  color: #a87900;
+}
+
+.coluna h2.nome-cartao--mercado-pago {
+  color: #0284c7;
+}
+
+.coluna h2.nome-cartao--picpay {
+  color: #15803d;
+}
+
+.coluna h2.nome-cartao--sofisa {
+  color: #0f766e;
+}
+
 .coluna h3 {
   margin: 0.75rem 0 0.5rem;
   font-size: 1rem;
@@ -133,9 +181,13 @@
 
 .formulario-compra {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(7rem, 0.7fr) minmax(5rem, 0.4fr) auto;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: end;
   gap: 0.5rem;
+}
+
+.formulario-compra button[type='submit'] {
+  grid-column: 1 / -1;
 }
 
 .formulario label {

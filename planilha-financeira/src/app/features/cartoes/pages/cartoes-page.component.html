@@ -145,9 +145,63 @@
     Nenhum cartão cadastrado ainda. Comece pelo primeiro cartão acima.
   </p>
 
-  <div class="colunas">
+  <div *ngIf="cartoes.length > 1" class="barra-controles-cartoes">
+    <div
+      class="controles-visualizacao"
+      role="group"
+      aria-label="Modo de visualização dos cartões"
+    >
+      <span>Visualizar:</span>
+      <button
+        type="button"
+        [class.ativo]="modoVisualizacao === 'grade'"
+        [attr.aria-pressed]="modoVisualizacao === 'grade'"
+        (click)="modoVisualizacao = 'grade'"
+      >
+        Grade
+      </button>
+      <button
+        type="button"
+        [class.ativo]="modoVisualizacao === 'lista'"
+        [attr.aria-pressed]="modoVisualizacao === 'lista'"
+        (click)="modoVisualizacao = 'lista'"
+      >
+        Por nome
+      </button>
+    </div>
+    <label class="controle-ordenacao" for="ordenacao-cartoes">
+      Ordenar por
+      <select id="ordenacao-cartoes" name="ordenacaoCartoes" [(ngModel)]="ordenacaoCartoes">
+        <option value="nome">Nome (A–Z)</option>
+        <option value="fatura">Maior fatura</option>
+        <option value="limite">Maior limite</option>
+      </select>
+    </label>
+  </div>
+
+  <nav
+    *ngIf="cartoes.length > 1 && modoVisualizacao === 'lista'"
+    class="lista-navegacao-cartoes"
+    aria-label="Selecionar cartão"
+  >
+    <button
+      *ngFor="let cartao of cartoesOrdenados; trackBy: trackByCartao"
+      type="button"
+      [class.ativo]="cartao.id === cartaoSelecionado?.id"
+      [attr.aria-pressed]="cartao.id === cartaoSelecionado?.id"
+      (click)="selecionarCartao(cartao.id)"
+    >
+      {{ cartao.nome }}
+    </button>
+  </nav>
+
+  <div
+    class="colunas"
+    [class.colunas--grade]="modoVisualizacao === 'grade'"
+    [class.colunas--selecionado]="modoVisualizacao === 'lista'"
+  >
     <app-cartao-item
-      *ngFor="let cartao of cartoes; trackBy: trackByCartao"
+      *ngFor="let cartao of cartoesVisiveis; trackBy: trackByCartao"
       [cartao]="cartao"
       [limiteDisponivel]="limiteDisponivelDoCartao(cartao)"
       [classeLimite]="classeLimiteDoCartao(cartao)"

@@ -49,13 +49,13 @@ git diff 5c1042c671b9429cce81f27ca958a5aeda3d128e..HEAD -- planilha-financeira/s
 | `src/app/features/planilha/components/grafico-categorias/` | Apresentação do gráfico Chart.js e ciclo de vida da instância |
 | `src/app/features/planilha/domain/` | Modelos e cálculos independentes da interface, como totais e agrupamento de categorias |
 | `src/app/features/planilha/data-access/` | Leitura/gravação no `localStorage` e serialização, parsing e validação de CSV |
-| `src/app/features/cartoes/pages/` | Cadastro de cartões, resumo de limites/faturas e composição da lista repetível de compras parceladas |
+| `src/app/features/cartoes/pages/` | Cadastro de cartões, resumo, alternância entre grade e seleção por nome, ordenação dos cartões e composição dos componentes |
 | `src/app/features/cartoes/components/cartao-item/` | Cartão individual: dados, compras parceladas e emissão de ações para a página |
 | `src/app/features/cartoes/domain/` | Modelos e cálculos puros de limite, fatura, vencimento e compras parceladas |
 | `src/app/features/cartoes/data-access/` | Fachada e persistência isolada em `localStorage` (`cartoes-credito:v1`) |
 | `src/app/shared/` | Menu, diretiva de entrada monetária e pipes reutilizáveis de moeda e data/hora |
 
-Os estilos da tela ficam em `pages/styles/`; cada componente mantém seus próprios estilos e folha responsiva quando aplicável.
+Na planilha, os estilos da página ficam em `src/app/features/planilha/pages/styles/`; cada componente mantém seus próprios estilos e folha responsiva quando aplicável. Em cartões, a página usa `src/app/features/cartoes/pages/cartoes-page.component.css`, enquanto o cartão individual mantém seus estilos no diretório `src/app/features/cartoes/components/cartao-item/`. A página de cartões limita a grade a três colunas, adapta o número de colunas em telas menores e também oferece seleção por nome e ordenação alfabética, por fatura projetada ou por limite. A cor do título do cartão é inferida do nome para bancos reconhecidos.
 
 ## Estado e contratos principais
 

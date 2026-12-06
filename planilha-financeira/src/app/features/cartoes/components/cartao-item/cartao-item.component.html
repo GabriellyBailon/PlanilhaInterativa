@@ -1,6 +1,6 @@
 <section class="coluna coluna-cartao" [attr.aria-labelledby]="'cartao-titulo-' + cartao.id">
   <div class="cartao-cabecalho">
-    <h2 [id]="'cartao-titulo-' + cartao.id">{{ cartao.nome }}</h2>
+    <h2 [id]="'cartao-titulo-' + cartao.id" [class]="classeNomeCartao">{{ cartao.nome }}</h2>
     <button
       type="button"
       class="remover"

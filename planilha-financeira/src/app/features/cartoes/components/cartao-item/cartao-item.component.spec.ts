@@ -28,6 +28,35 @@ describe('Componente de cartão de crédito', () => {
     expect(componente.limite).toBe(2000);
   });
 
+  it('identifica bancos no nome do cartão sem diferenciar acentos ou caixa', () => {
+    const casos = [
+      ['NUBANK Ultravioleta', 'nome-cartao--nubank'],
+      ['Cartão Itaú', 'nome-cartao--itau'],
+      ['Inter Black', 'nome-cartao--inter'],
+      ['Santander Free', 'nome-cartao--vermelho'],
+      ['Bradesco Visa', 'nome-cartao--vermelho'],
+      ['Caixa Sim', 'nome-cartao--caixa'],
+      ['C6 Bank', 'nome-cartao--c6'],
+      ['Neon Visa', 'nome-cartao--neon'],
+      ['Sicoobcard', 'nome-cartao--cooperativa'],
+      ['Sicredi Gold', 'nome-cartao--cooperativa'],
+      ['Banco do Brasil Ourocard', 'nome-cartao--banco-do-brasil'],
+      ['Mercado Pago', 'nome-cartao--mercado-pago'],
+      ['PicPay Card', 'nome-cartao--picpay'],
+      ['Sofisa Direto', 'nome-cartao--sofisa'],
+    ];
+
+    for (const [nome, classe] of casos) {
+      componente.cartao = { ...cartao, nome };
+      expect(componente.classeNomeCartao).withContext(nome).toBe(classe);
+    }
+  });
+
+  it('mantém a cor padrão quando não reconhece o banco', () => {
+    componente.cartao = { ...cartao, nome: 'Meu cartão' };
+    expect(componente.classeNomeCartao).toBe('');
+  });
+
   it('emite atualização do cartão somente com dados válidos', () => {
     const atualizar = jasmine.createSpy('atualizar');
     componente.atualizarCartao.subscribe(atualizar);
