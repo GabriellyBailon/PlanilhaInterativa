@@ -63,8 +63,8 @@
 }
 
 .btn-resumo-toggle[aria-pressed='true'] {
-  background: color-mix(in srgb, var(--color-primary) 8%, white);
-  border-color: color-mix(in srgb, var(--color-primary) 35%, white);
+  background: var(--color-primary-surface);
+  border-color: var(--color-focus-ring);
   color: var(--color-primary-hover);
 }
 

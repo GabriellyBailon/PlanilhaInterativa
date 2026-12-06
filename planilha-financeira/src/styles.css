@@ -2,7 +2,7 @@
   color-scheme: light;
   --color-text: #1e293b;
   --color-text-muted: #64748b;
-  --color-text-subtle: #94a3b8;
+  --color-text-subtle: #475569;
   --color-border: #e2e8f0;
   --color-border-strong: #cbd5e1;
   --color-surface: #ffffff;
@@ -10,6 +10,7 @@
   --color-primary: #2563eb;
   --color-primary-hover: #1d4ed8;
   --color-primary-surface: #dbeafe;
+  --color-primary-contrast: #ffffff;
   --color-focus-ring: #2563eb;
   --color-success: #166534;
   --color-success-surface: #dcfce7;
@@ -20,11 +21,65 @@
   --color-warning-surface: #fef9c3;
   --color-economy: #7c3aed;
   --color-neutral-hover: #f1f5f9;
+  --color-card-brand-nubank: #820ad1;
+  --color-card-brand-itau: #e85d04;
+  --color-card-brand-inter: #ff7a00;
+  --color-card-brand-red: #c62828;
+  --color-card-brand-caixa: #005ca9;
+  --color-card-brand-c6: #343a40;
+  --color-card-brand-neon: #635bff;
+  --color-card-brand-cooperative: #198754;
+  --color-card-brand-bb: #a87900;
+  --color-card-brand-mercado-pago: #0284c7;
+  --color-card-brand-picpay: #15803d;
+  --color-card-brand-sofisa: #0f766e;
+  --color-backdrop: rgba(15, 23, 42, 0.6);
   --radius-control: 0.5rem;
   --radius-card: 1rem;
   --shadow-card: 0 12px 30px rgba(15, 23, 42, 0.06);
   --shadow-dialog: 0 24px 60px rgba(15, 23, 42, 0.25);
   --page-background: linear-gradient(160deg, #f0f9ff 0%, #f8fafc 50%, #faf5ff 100%);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-text: #e2e8f0;
+  --color-text-muted: #cbd5e1;
+  --color-text-subtle: #94a3b8;
+  --color-border: #334155;
+  --color-border-strong: #475569;
+  --color-surface: #111827;
+  --color-surface-muted: #1e293b;
+  --color-primary: #60a5fa;
+  --color-primary-hover: #93c5fd;
+  --color-primary-surface: #1e3a5f;
+  --color-primary-contrast: #0b1220;
+  --color-focus-ring: #60a5fa;
+  --color-success: #86efac;
+  --color-success-surface: #052e16;
+  --color-danger: #fca5a5;
+  --color-danger-surface: #450a0a;
+  --color-danger-highlight: #2a1114;
+  --color-warning: #fde68a;
+  --color-warning-surface: #422006;
+  --color-economy: #c4b5fd;
+  --color-neutral-hover: #334155;
+  --color-card-brand-nubank: #c084fc;
+  --color-card-brand-itau: #fdba74;
+  --color-card-brand-inter: #fb923c;
+  --color-card-brand-red: #fca5a5;
+  --color-card-brand-caixa: #60a5fa;
+  --color-card-brand-c6: #e2e8f0;
+  --color-card-brand-neon: #a5b4fc;
+  --color-card-brand-cooperative: #86efac;
+  --color-card-brand-bb: #fde047;
+  --color-card-brand-mercado-pago: #7dd3fc;
+  --color-card-brand-picpay: #4ade80;
+  --color-card-brand-sofisa: #5eead4;
+  --color-backdrop: rgba(0, 0, 0, 0.72);
+  --shadow-card: 0 12px 30px rgba(0, 0, 0, 0.24);
+  --shadow-dialog: 0 24px 60px rgba(0, 0, 0, 0.55);
+  --page-background: linear-gradient(160deg, #0b1220 0%, #111827 55%, #17152a 100%);
 }
 
 *,

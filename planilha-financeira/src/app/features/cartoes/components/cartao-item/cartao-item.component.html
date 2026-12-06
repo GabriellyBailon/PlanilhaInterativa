@@ -18,7 +18,12 @@
     </div>
     <div>
       <dt>Vencimento</dt>
-      <dd>Dia {{ cartao.diaVencimento }}</dd>
+      <dd [class.vencimento-passado]="vencimentoPassou">
+        Dia {{ cartao.diaVencimento }}
+        <span *ngIf="vencimentoPassou" class="visually-hidden">
+          , vencimento já passou neste mês
+        </span>
+      </dd>
     </div>
     <div>
       <dt>Fatura estimada</dt>

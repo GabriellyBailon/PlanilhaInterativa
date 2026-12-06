@@ -20,7 +20,7 @@ main.ts
                     └── CartaoItemComponent (um cartão por instância, repetível)
 ```
 
-O `PlanilhaFacade` e o `CartoesFacade`, fornecidos pelas respectivas páginas, coordenam estado, persistência e regras de aplicação; as páginas tratam eventos de interface e diálogos. Serviços de armazenamento isolam o `localStorage`; funções puras de domínio calculam totais.
+O `PlanilhaFacade` e o `CartoesFacade`, fornecidos pelas respectivas páginas, coordenam estado, persistência e regras de aplicação; as páginas tratam eventos de interface e diálogos. Serviços de armazenamento isolam o `localStorage`; funções puras de domínio calculam totais. O `ThemeService`, fornecido na raiz, coordena a preferência de aparência da interface.
 
 ## Referência do código
 
@@ -42,7 +42,8 @@ git diff 5c1042c671b9429cce81f27ca958a5aeda3d128e..HEAD -- planilha-financeira/s
 | `src/main.ts` e `src/app/app.config.ts` | Inicialização Angular, locale e configurações globais |
 | `src/app/app.routes.ts` e `src/app/app.config.ts` | Rotas lazy-loaded da planilha e dos cartões, fallback e configuração global do roteador |
 | `src/app/app.component.ts` | Componente raiz; menu das ferramentas e `RouterOutlet` |
-| `src/app/shared/components/menu-principal/` | Navegação entre Planilha e Cartões |
+| `src/app/shared/components/menu-principal/` | Navegação entre Planilha e Cartões e seleção do tema |
+| `src/app/shared/services/theme.service.ts` | Preferência de tema, persistência e sincronização com a aparência do sistema |
 | `src/app/features/planilha/pages/` | Eventos e estado transitório da interface, diálogos, operações de arquivo e composição dos componentes |
 | `src/app/features/planilha/data-access/planilha.facade.ts` | Estado da planilha, regras de aplicação, cálculos derivados e coordenação da persistência |
 | `src/app/features/planilha/components/lancamento-categoria/` | Formulário e lista reutilizados para cada tipo de lançamento; mantém valores transitórios do formulário e emite eventos para a página |
@@ -53,7 +54,7 @@ git diff 5c1042c671b9429cce81f27ca958a5aeda3d128e..HEAD -- planilha-financeira/s
 | `src/app/features/cartoes/components/cartao-item/` | Cartão individual: dados, compras parceladas e emissão de ações para a página |
 | `src/app/features/cartoes/domain/` | Modelos e cálculos puros de limite, fatura, vencimento e compras parceladas |
 | `src/app/features/cartoes/data-access/` | Fachada e persistência isolada em `localStorage` (`cartoes-credito:v1`) |
-| `src/app/shared/` | Menu, diretiva de entrada monetária e pipes reutilizáveis de moeda e data/hora |
+| `src/app/shared/` | Menu, serviço de tema, diretiva de entrada monetária e pipes reutilizáveis de moeda e data/hora |
 
 Na planilha, os estilos da página ficam em `src/app/features/planilha/pages/styles/`; cada componente mantém seus próprios estilos e folha responsiva quando aplicável. Em cartões, a página usa `src/app/features/cartoes/pages/cartoes-page.component.css`, enquanto o cartão individual mantém seus estilos no diretório `src/app/features/cartoes/components/cartao-item/`. A página de cartões limita a grade a três colunas, adapta o número de colunas em telas menores e também oferece seleção por nome e ordenação alfabética, por fatura projetada ou por limite. A cor do título do cartão é inferida do nome para bancos reconhecidos.
 
@@ -87,6 +88,10 @@ Os percentuais de gastos e economias usam o total de entradas como base. Quando 
 
 Se o JSON não puder ser lido ou validado, `carregar()` retorna `null`. `salvar()` retorna `false` se o ambiente não tiver `localStorage` ou a gravação falhar; a página então avisa que as alterações podem não ter sido salvas e recomenda exportar um CSV.
 
+### Tema da interface
+
+O seletor no menu oferece as preferências `light` (Claro), `dark` (Escuro) e `system` (Sistema). Sem preferência salva válida, o tema inicial é Claro. O `ThemeService` persiste a escolha em `localStorage` na chave `planilha-financeira:theme`, aplica o atributo `data-theme` ao elemento raiz do documento e, na opção Sistema, acompanha `prefers-color-scheme: dark`, inclusive quando a preferência do dispositivo muda. O serviço aceita somente os três valores conhecidos ao carregar a preferência.
+
 ### Importação e exportação CSV
 
 ```text
@@ -112,7 +117,7 @@ O resultado derivado é mantido em cache pela facade e recalculado após operaç
 
 A página e os componentes de categoria e gráfico usam `OnPush`. Listas dinâmicas usam `trackBy` por tipo de categoria e ID do lançamento; atualizações de lançamentos substituem a lista e o item alterado por novas referências. A importação CSV solicita verificação de mudanças após a leitura assíncrona.
 
-Tokens compartilhados de cor, superfície, foco, raio e sombra são definidos em `src/styles.css` e consumidos pelas folhas de estilo dos componentes. A regra global `:focus-visible` padroniza o indicador de teclado, e animações respeitam a preferência `prefers-reduced-motion`.
+Tokens compartilhados de cor, superfície, foco, raio e sombra são definidos em `src/styles.css` e consumidos pelas folhas de estilo dos componentes. Os valores padrão definem o tema Claro; `:root[data-theme='dark']` substitui os tokens para o tema Escuro. A regra global `:focus-visible` padroniza o indicador de teclado, e animações respeitam a preferência `prefers-reduced-motion`.
 
 ## Limites e convenções
 

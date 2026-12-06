@@ -28,6 +28,19 @@ describe('Componente de cartão de crédito', () => {
     expect(componente.limite).toBe(2000);
   });
 
+  it('destaca o vencimento apenas quando o dia do mês já passou', () => {
+    spyOn(Date.prototype, 'getDate').and.returnValue(2);
+
+    componente.cartao = { ...cartao, diaVencimento: 1 };
+    expect(componente.vencimentoPassou).toBeTrue();
+
+    componente.cartao = { ...cartao, diaVencimento: 2 };
+    expect(componente.vencimentoPassou).toBeFalse();
+
+    componente.cartao = { ...cartao, diaVencimento: 3 };
+    expect(componente.vencimentoPassou).toBeFalse();
+  });
+
   it('identifica bancos no nome do cartão sem diferenciar acentos ou caixa', () => {
     const casos = [
       ['NUBANK Ultravioleta', 'nome-cartao--nubank'],

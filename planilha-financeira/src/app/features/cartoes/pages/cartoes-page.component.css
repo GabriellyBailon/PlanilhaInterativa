@@ -136,7 +136,7 @@
   border: none;
   border-radius: 0.375rem;
   background: var(--color-primary);
-  color: #fff;
+  color: var(--color-primary-contrast);
   font-weight: 600;
   cursor: pointer;
 }
@@ -208,7 +208,7 @@
 .lista-navegacao-cartoes button.ativo {
   border-color: var(--color-primary);
   background: var(--color-primary);
-  color: #fff;
+  color: var(--color-primary-contrast);
 }
 
 .controles-visualizacao button:focus-visible,
@@ -243,7 +243,7 @@
 
 .modal-aviso::backdrop,
 .modal-confirmacao::backdrop {
-  background: rgba(15, 23, 42, 0.6);
+  background: var(--color-backdrop);
 }
 
 .acoes-confirmacao {

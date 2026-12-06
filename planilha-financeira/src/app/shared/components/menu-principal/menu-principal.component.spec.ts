@@ -3,6 +3,10 @@ import { provideRouter } from '@angular/router';
 import { MenuPrincipalComponent } from './menu-principal.component';
 
 describe('Menu principal das ferramentas', () => {
+  afterEach(() => {
+    localStorage.removeItem('planilha-financeira:theme');
+  });
+
   it('exibe o botão Home e os dois atalhos das ferramentas', async () => {
     await TestBed.configureTestingModule({
       imports: [MenuPrincipalComponent],
@@ -55,5 +59,39 @@ describe('Menu principal das ferramentas', () => {
     fixture.detectChanges();
 
     expect(menu.hidden).toBeFalse();
+  });
+
+  it('permite escolher e persiste uma das três opções de tema', async () => {
+    await TestBed.configureTestingModule({
+      imports: [MenuPrincipalComponent],
+      providers: [provideRouter([])],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(MenuPrincipalComponent);
+    fixture.detectChanges();
+
+    const botoes = Array.from(
+      fixture.nativeElement.querySelectorAll('.botao-tema') as NodeListOf<HTMLButtonElement>,
+    );
+    expect(botoes.map((botao) => botao.textContent?.trim())).toEqual([
+      'Claro',
+      'Escuro',
+      'Sistema',
+    ]);
+    expect(botoes[0].getAttribute('aria-pressed')).toBe('true');
+
+    botoes[1].click();
+    fixture.detectChanges();
+    expect(botoes[1].getAttribute('aria-pressed')).toBe('true');
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+    expect(localStorage.getItem('planilha-financeira:theme')).toBe('dark');
+
+    botoes[2].click();
+    fixture.detectChanges();
+    expect(botoes[2].getAttribute('aria-pressed')).toBe('true');
+    expect(localStorage.getItem('planilha-financeira:theme')).toBe('system');
+    expect(document.documentElement.getAttribute('data-theme')).toBe(
+      window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light',
+    );
   });
 });

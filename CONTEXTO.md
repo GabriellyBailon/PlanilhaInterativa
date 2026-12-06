@@ -17,7 +17,7 @@ Aplicação web **Planejador de Finanças** para registrar **entradas (ganhos)**
 | App Angular | `planilha-financeira/` |
 | Framework | Angular 19 (standalone components) |
 | Gráficos | Chart.js 4 (`chart.js/auto`) |
-| Persistência | `localStorage`: planilha em `planilha-financeira:v1`; cartões em `cartoes-credito:v1` |
+| Persistência | `localStorage`: planilha em `planilha-financeira:v1`; cartões em `cartoes-credito:v1`; tema em `planilha-financeira:theme` |
 
 ---
 
@@ -164,6 +164,7 @@ O modelo e a persistência ainda mantêm `gastos`, mas a interface atual não ex
 ### Menu
 
 - Navegação entre **Planilha** (`/`) e **Cartões** (`/cartoes`), com o item ativo destacado. O menu fica na lateral em telas maiores e no topo em telas menores.
+- Seletor de tema com **Claro**, **Escuro** e **Sistema**. O padrão sem preferência salva é Claro; Sistema acompanha `prefers-color-scheme` e mudanças na preferência do dispositivo. A escolha é persistida em `localStorage` na chave `planilha-financeira:theme`.
 
 ### Cartões de crédito
 
@@ -174,6 +175,7 @@ O modelo e a persistência ainda mantêm `gastos`, mas a interface atual não ex
 - Resumo no topo: limite total, fatura total estimada e limite disponível. A fatura estimada soma a fatura atual às parcelas mensais arredondadas para centavos; o limite comprometido soma a fatura atual ao valor total das compras parceladas.
 - Compras parceladas podem ser adicionadas com descrição, valor total e número de parcelas, e removidas com confirmação. Os dados do cartão podem ser atualizados; a remoção de cartões e a ação de limpar tudo também pedem confirmação.
 - Cada cartão mostra indicadores de fatura estimada e limite comprometido. A tela atual não expõe operações sobre gastos individuais, embora o modelo e a persistência ainda mantenham esses dados.
+- O dia de vencimento recebe destaque quando é anterior ao dia atual do mês. O aviso indica somente que a data passou; a interface não registra se a fatura foi paga.
 - Validações: nome obrigatório (até 80 caracteres), limite &gt; 0, vencimento inteiro de 1 a 31, fatura ≥ 0; compras exigem descrição, valor total &gt; 0 e número inteiro de parcelas &gt; 0.
 - Persistência em `localStorage` (`cartoes-credito:v1`) com validação do JSON; dados inválidos são ignorados.
 
@@ -235,6 +237,7 @@ O modelo e a persistência ainda mantêm `gastos`, mas a interface atual não ex
 | `planilha-financeira/src/app/app.component.ts` | Shell standalone com menu e `RouterOutlet` |
 | `planilha-financeira/src/app/app.routes.ts` | Rotas lazy-loaded da planilha e dos cartões |
 | `planilha-financeira/src/app/shared/components/menu-principal/` | Navegação entre as duas ferramentas |
+| `planilha-financeira/src/app/shared/services/theme.service.ts` | Preferência de tema, persistência e sincronização com o tema do sistema |
 | `planilha-financeira/src/app/features/cartoes/pages/cartoes-page.component.ts` | Página de cadastro, resumo e coordenação dos cartões |
 | `planilha-financeira/src/app/features/cartoes/components/cartao-item/` | Cartão individual (dados, compras parceladas e ações) |
 | `planilha-financeira/src/app/features/cartoes/domain/cartao.model.ts` | Modelos de cartão, gasto, compra parcelada e estado persistido |
@@ -282,6 +285,7 @@ Registre aqui cada feature ou ajuste relevante (mais recente no topo).
 
 | Data | Tipo | Descrição | Arquivos principais |
 |------|------|-----------|---------------------|
+| 2026-12-06 | Feature/Docs | Seletor de tema Claro/Escuro/Sistema com persistência e sincronização com o sistema; destaque acessível para dia de vencimento já passado, sem status de pagamento | `src/app/shared/services/theme.service.ts`, `src/app/shared/components/menu-principal/`, `src/styles.css`, `src/app/features/cartoes/components/cartao-item/`, `planilha-financeira/README.md`, `planilha-financeira/docs/arquitetura.md`, `CONTEXTO.md` |
 | 2026-12-06 | Feature/Docs | Melhorias na visualização de cartões: grade responsiva limitada a três por linha, seleção por nome, ordenação por nome/fatura/limite e cores de título por banco identificado | `src/app/features/cartoes/`, `planilha-financeira/README.md`, `planilha-financeira/docs/arquitetura.md`, `CONTEXTO.md` |
 | 2026-12-06 | Feature | Página de cartões de crédito (limite, vencimento, fatura projetada e compras parceladas) com cadastro repetível e menu entre Planilha e Cartões | `src/app/features/cartoes/`, `src/app/shared/components/menu-principal/`, `app.routes.ts`, `app.component.*`, `README.md`, `CONTEXTO.md` |
 | 2026-11-14 | Testes/Docs | Ampliação da suíte para 103 testes; cobertura registrada em 99,4% de instruções, 95,37% de ramificações, 100% de funções e 99,38% de linhas; definição de mínimo de 90% por métrica e testes em pt-BR | `planilha-financeira/docs/padroes-de-testes.md`, `src/app/**/*.spec.ts`, `planilha-financeira/README.md`, `CONTEXTO.md` |

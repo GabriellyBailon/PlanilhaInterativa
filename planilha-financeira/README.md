@@ -2,7 +2,12 @@
 
 Aplicação Angular para controle de entradas (ganhos), economias e saídas (gastos), com formatação em Real brasileiro, saldo e gráfico de pizza por categoria. Também inclui o cadastro de cartões de crédito.
 
-O menu alterna entre **Planilha** e **Cartões**: fica na lateral em telas maiores e no topo em telas menores.
+O menu alterna entre **Planilha** e **Cartões** e permite escolher o tema da interface: fica na lateral em telas maiores e no topo em telas menores.
+
+### Tema da interface
+
+- Escolha **Claro**, **Escuro** ou **Sistema** no menu. A opção **Sistema** acompanha a preferência de aparência do dispositivo e se atualiza quando ela mudar.
+- O tema inicial é **Claro**. A última preferência escolhida é salva no navegador (`localStorage`) e restaurada ao abrir o aplicativo novamente.
 
 ## Funcionalidades
 
@@ -28,7 +33,7 @@ O menu alterna entre **Planilha** e **Cartões**: fica na lateral em telas maior
   - Antes da importação, solicita confirmação para substituir os dados atuais
   - Valida os dados e mostra o erro com a referência da célula, por exemplo: `c2`
 
-> Lançamentos, nome da planilha e preferência de exibição dos percentuais são salvos automaticamente no navegador (`localStorage`). Ao recarregar a página, os dados são restaurados no mesmo dispositivo.
+> Lançamentos, nome da planilha, preferência de exibição dos percentuais e preferência de tema são salvos automaticamente no navegador (`localStorage`). A preferência de tema usa a chave `planilha-financeira:theme`; ao recarregar a página, as preferências são restauradas no mesmo dispositivo.
 
 O nome da planilha aceita até **80 caracteres**. Para exportar, informe um nome e tenha pelo menos um lançamento.
 
@@ -36,6 +41,7 @@ O nome da planilha aceita até **80 caracteres**. Para exportar, informe um nome
 
 - Página em `/cartoes` para cadastrar um ou mais cartões (comece pelo primeiro)
 - Cada cartão guarda **nome**, **limite**, **dia de vencimento** (1 a 31), **fatura atual** e compras parceladas
+- Quando o dia de vencimento é anterior ao dia atual do mês, ele recebe um destaque visual e uma indicação acessível de que a data já passou. Isso não representa o status de pagamento da fatura.
 - Com mais de um cartão, alterne entre a **grade** (até três por linha, adaptável a telas menores) e a visualização **por nome**, que mostra um cartão selecionado por vez. É possível ordenar por **nome (A–Z)**, **maior fatura projetada** ou **maior limite**
 - A cor do título é identificada pelo nome do cartão: Nubank/Nu em roxo; Itaú e Inter em laranja; Santander e Bradesco em vermelho; Banco do Brasil/Ourocard em amarelo; Mercado Pago em azul claro; PicPay em verde claro; Sofisa em azul-esverdeado; Caixa em azul; C6 em grafite; Neon em azul-arroxeado; Sicoob e Sicredi em verde. A identificação ignora maiúsculas e acentos; nomes não reconhecidos mantêm a cor padrão
 - O resumo mostra **limite total**, **fatura total estimada** e **limite disponível**. A fatura estimada soma a fatura atual às parcelas mensais das compras, arredondadas para centavos; o limite disponível desconta da soma dos limites a fatura atual e o valor total das compras parceladas

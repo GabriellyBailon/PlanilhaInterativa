@@ -163,7 +163,7 @@
 
 .modal-aviso::backdrop,
 .modal-confirmacao::backdrop {
-  background: rgba(15, 23, 42, 0.6);
+  background: var(--color-backdrop);
 }
 
 .modal-aviso h2 {

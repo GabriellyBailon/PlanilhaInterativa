@@ -46,6 +46,35 @@
       </li>
     </ul>
   </nav>
+  <section class="seletor-tema" aria-labelledby="tema-interface-titulo">
+    <h2 id="tema-interface-titulo" class="tema-titulo">Tema da interface</h2>
+    <div class="opcoes-tema" role="group" aria-label="Escolha o tema">
+      <button
+        type="button"
+        class="botao-tema"
+        [attr.aria-pressed]="theme.preference() === 'light'"
+        (click)="theme.setPreference('light')"
+      >
+        Claro
+      </button>
+      <button
+        type="button"
+        class="botao-tema"
+        [attr.aria-pressed]="theme.preference() === 'dark'"
+        (click)="theme.setPreference('dark')"
+      >
+        Escuro
+      </button>
+      <button
+        type="button"
+        class="botao-tema"
+        [attr.aria-pressed]="theme.preference() === 'system'"
+        (click)="theme.setPreference('system')"
+      >
+        Sistema
+      </button>
+    </div>
+  </section>
 </aside>
 <button
   type="button"

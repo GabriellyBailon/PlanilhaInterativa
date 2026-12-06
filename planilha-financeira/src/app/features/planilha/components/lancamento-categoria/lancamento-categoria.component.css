@@ -92,7 +92,7 @@
   border: none;
   border-radius: 0.375rem;
   background: var(--color-primary);
-  color: #fff;
+  color: var(--color-primary-contrast);
   font-size: 0.9375rem;
   font-weight: 600;
   cursor: pointer;
@@ -305,7 +305,7 @@
 .btn-salvar-edicao {
   border: none;
   background: var(--color-primary);
-  color: #fff;
+  color: var(--color-primary-contrast);
 }
 
 .btn-salvar-edicao:hover:not(:disabled) {

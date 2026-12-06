@@ -52,6 +52,10 @@ export class CartaoItemComponent implements OnChanges {
   valorTotalNovaCompra = 0;
   parcelasNovaCompra = 1;
 
+  get vencimentoPassou(): boolean {
+    return this.cartao.diaVencimento < new Date().getDate();
+  }
+
   get classeNomeCartao(): string {
     const nomeNormalizado = this.cartao.nome
       .normalize('NFD')
