@@ -17,12 +17,14 @@ import {
   CREDOR_MAXIMO,
   calcularIof,
   cronogramaParcelasEmprestimo,
+  diasIofConsiderados,
   jurosTotaisEstimados,
   parcelasRestantes,
   saldoDevedor,
   simularAdiantamentoParcelas,
   PosicaoParcelasAdiantadas,
   SimulacaoAdiantamentoParcelas,
+  taxaIofPercentual,
   taxaJurosMensalEstimada,
   valorContratadoComIof,
   valorTotalPagoEstimado,
@@ -35,7 +37,14 @@ import {
 
 @Component({
   selector: 'app-emprestimo-item',
-  imports: [FormsModule, NgFor, NgIf, PercentPipe, BrlCurrencyDirective, BrlPipe],
+  imports: [
+    FormsModule,
+    NgFor,
+    NgIf,
+    PercentPipe,
+    BrlCurrencyDirective,
+    BrlPipe,
+  ],
   templateUrl: './emprestimo-item.component.html',
   styleUrls: [
     './emprestimo-item.component.css',
@@ -94,12 +103,28 @@ export class EmprestimoItemComponent implements OnChanges {
     return this.emprestimo.iof ?? 0;
   }
 
+  get taxaIofEmprestimo(): number | null {
+    return taxaIofPercentual(this.emprestimo.parcelas);
+  }
+
+  get diasIofEmprestimo(): number | null {
+    return diasIofConsiderados(this.emprestimo.parcelas);
+  }
+
   get valorInicialEmprestimo(): number {
     return this.emprestimo.valorInicial ?? this.emprestimo.valorContratado;
   }
 
   get iofEditado(): number | null {
     return calcularIof(this.valorInicial, this.parcelas);
+  }
+
+  get taxaIofEditado(): number | null {
+    return taxaIofPercentual(this.parcelas);
+  }
+
+  get diasIofEditado(): number | null {
+    return diasIofConsiderados(this.parcelas);
   }
 
   get valorContratadoEditado(): number | null {

@@ -19,7 +19,19 @@
       <dd>{{ valorInicialEmprestimo | brl }}</dd>
     </div>
     <div>
-      <dt>IOF estimado</dt>
+      <dt class="rotulo-iof">
+        <span>IOF estimado</span>
+        <details class="informativo-iof" *ngIf="taxaIofEmprestimo !== null">
+          <summary aria-label="Mostrar a taxa usada no cálculo do IOF">?</summary>
+          <p>
+            Taxa utilizada:
+            <strong>{{ (taxaIofEmprestimo / 100) | percent: '1.2-4' }}</strong> sobre o valor inicial.
+            Regra simplificada para pessoa física: 0,38% + 0,0082% ao dia, com dias calculados
+            por parcelas × 30 e limite de 365 dias. Dias considerados neste cálculo:
+            <strong>{{ diasIofEmprestimo }}</strong> de 365 dias.
+          </p>
+        </details>
+      </dt>
       <dd>{{ iofEmprestimo | brl }}</dd>
     </div>
     <div>
@@ -263,12 +275,21 @@
       />
     </div>
     <div class="previsao-iof campo-amplo" *ngIf="iofEditado !== null">
-      <p>IOF estimado: <strong>{{ iofEditado | brl }}</strong></p>
+      <div class="valor-iof">
+        IOF estimado:
+        <details class="informativo-iof" *ngIf="taxaIofEditado !== null">
+          <summary aria-label="Mostrar a taxa usada no cálculo do IOF">?</summary>
+          <p>
+            Taxa utilizada:
+            <strong>{{ (taxaIofEditado / 100) | percent: '1.2-4' }}</strong> sobre o valor inicial.
+            Regra simplificada para pessoa física: 0,38% + 0,0082% ao dia, com dias calculados
+            por parcelas × 30 e limite de 365 dias. Dias considerados neste cálculo:
+            <strong>{{ diasIofEditado }}</strong> de 365 dias.
+          </p>
+        </details>
+        <strong>{{ iofEditado | brl }}</strong>
+      </div>
       <p>Valor contratado com IOF: <strong>{{ valorContratadoEditado | brl }}</strong></p>
-      <small>
-        Estimativa simplificada para pessoa física: 0,38% + 0,0082% ao dia, considerando
-        30 dias por parcela e limite de 365 dias.
-      </small>
     </div>
     <div class="campo">
       <label [for]="'parcela-' + emprestimo.id">Valor da parcela</label>

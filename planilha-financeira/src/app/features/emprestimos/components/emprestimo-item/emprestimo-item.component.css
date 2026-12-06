@@ -54,6 +54,12 @@
   font-size: 0.8rem;
 }
 
+.resumo-emprestimo .rotulo-iof {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
 .resumo-emprestimo dd {
   margin: 0.25rem 0 0;
   font-weight: 700;
@@ -230,6 +236,50 @@
   font-weight: 700;
 }
 
+.informativo-iof {
+  position: relative;
+  display: inline-block;
+  margin-left: 0.25rem;
+  vertical-align: middle;
+}
+
+.informativo-iof summary {
+  display: grid;
+  width: 1rem;
+  height: 1rem;
+  place-items: center;
+  border: 1px solid var(--color-primary);
+  border-radius: 50%;
+  color: var(--color-primary);
+  font-size: 0.65rem;
+  font-weight: 700;
+  line-height: 1;
+  list-style: none;
+  cursor: pointer;
+}
+
+.informativo-iof summary::-webkit-details-marker {
+  display: none;
+}
+
+.informativo-iof p {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  right: 0;
+  z-index: 10;
+  width: min(18rem, 75vw);
+  margin: 0;
+  padding: 0.75rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-dialog);
+  color: var(--color-text);
+  font-size: 0.8rem;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
 .cronograma table {
   width: 100%;
   min-width: 42rem;
@@ -304,6 +354,13 @@
 
 .previsao-iof p {
   margin: 0 0 0.35rem;
+}
+
+.previsao-iof .valor-iof {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-bottom: 0.35rem;
 }
 
 .previsao-iof small {

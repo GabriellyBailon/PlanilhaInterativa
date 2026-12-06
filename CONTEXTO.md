@@ -321,6 +321,7 @@ interface Emprestimo {
 - Regras financeiras e agrupamentos devem permanecer em funções puras de `domain/`; acesso a `localStorage` e arquivos fica em `data-access/`.
 - Novos comportamentos do gráfico: ajustar `domain/planilha-calculos.ts` e seus testes. Consultar **`docs/aprendizados-grafico-chartjs.md`** antes de alterar ciclo de vida do Chart.js ou persistência.
 - Os testes devem seguir **`planilha-financeira/docs/padroes-de-testes.md`**: cobertura mínima de 90% em cada métrica e nomes de suítes/casos em português do Brasil. Leia esse guia ao concluir implementações e quando solicitado.
+- Informativos compactos devem seguir o padrão de `planilha-financeira/docs/arquitetura.md#informativos-contextuais`: ícone `?` junto ao rótulo, acionamento acessível e explicação da taxa, base, período e limites quando aplicável.
 - Não commitar `node_modules/`, `dist/`, `.angular/cache/`.
 - Após mudanças de comportamento: **atualizar este `CONTEXTO.md`** e manter `planilha-financeira/README.md` alinhado (visão do usuário).
 
@@ -332,6 +333,8 @@ Registre aqui cada feature ou ajuste relevante (mais recente no topo).
 
 | Data | Tipo | Descrição | Arquivos principais |
 |------|------|-----------|---------------------|
+| 2026-12-06 | Feature/Docs | Exibição dos dias efetivamente considerados na estimativa de IOF, com limite de 365 dias, no cadastro, resumo e edição | `planilha-financeira/src/app/features/emprestimos/`, `planilha-financeira/README.md`, `planilha-financeira/docs/arquitetura.md`, `CONTEXTO.md` |
+| 2026-12-06 | Docs | Padrão recomendado para informativos contextuais acessíveis e compactos, incluindo taxa, período e limites dos cálculos financeiros | `planilha-financeira/docs/arquitetura.md`, `CONTEXTO.md` |
 | 2026-12-06 | Feature/Docs | IOF simplificado sobre o valor inicial no cadastro/edição e migração de empréstimos antigos; simulação de antecipação com aviso destacado e desconto proporcional até o vencimento | `planilha-financeira/src/app/features/emprestimos/`, `planilha-financeira/README.md`, `planilha-financeira/docs/arquitetura.md`, `CONTEXTO.md` |
 | 2026-12-06 | Feature/Docs | Modal amplo para visualizar todas as parcelas do empréstimo, meses de referência estimados, situação e saldo acumulado por parcela | `planilha-financeira/src/app/features/emprestimos/components/emprestimo-item/`, `planilha-financeira/src/app/features/emprestimos/domain/emprestimo-calculos.ts`, `planilha-financeira/README.md`, `planilha-financeira/docs/arquitetura.md`, `CONTEXTO.md` |
 | 2026-12-06 | Feature/Docs | Página de empréstimos com cadastro, parcelas, estimativas de total e juros, edição sob demanda, cores de instituição compartilhadas e controles de visualização/ordenação | `planilha-financeira/src/app/features/emprestimos/`, `planilha-financeira/src/app/shared/utils/`, `planilha-financeira/src/app/shared/styles/`, `planilha-financeira/src/app/app.routes.ts`, `planilha-financeira/README.md`, `planilha-financeira/docs/arquitetura.md`, `CONTEXTO.md` |

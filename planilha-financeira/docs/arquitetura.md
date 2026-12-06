@@ -148,6 +148,18 @@ A página e os componentes de categoria e gráfico usam `OnPush`. Listas dinâmi
 
 Tokens compartilhados de cor, superfície, foco, raio e sombra são definidos em `src/styles.css` e consumidos pelas folhas de estilo dos componentes. Os valores padrão definem o tema Claro; `:root[data-theme='dark']` substitui os tokens para o tema Escuro. A regra global `:focus-visible` padroniza o indicador de teclado, e animações respeitam a preferência `prefers-reduced-motion`.
 
+### Informativos contextuais
+
+Para explicar um campo sem sobrecarregar a tela, prefira um informativo compacto e associado diretamente ao rótulo:
+
+- Use um ícone circular discreto com `?` imediatamente ao lado do texto que está sendo explicado, com rótulo acessível que indique a ação e o assunto
+- Prefira `<details>` e `<summary>` para abrir o conteúdo por clique ou teclado; não dependa apenas de `title` ou de hover, que são pouco previsíveis em telas sensíveis ao toque
+- Mantenha o conteúdo curto, próximo do ícone, legível nos temas Claro e Escuro e dimensionado para telas menores
+- Em informações financeiras, mostre a taxa efetivamente usada e sua base de cálculo; explique componentes, período considerado, limites e se o valor é estimado ou oficial
+- Quando o cálculo depender de um prazo, prefira mostrar também o período efetivamente usado (por exemplo, os dias considerados), não apenas a fórmula genérica
+
+O informativo do IOF em `emprestimo-item.component.html` e `emprestimos-page.component.html` segue esse padrão: mostra a taxa efetiva do prazo, os componentes da regra simplificada para pessoa física, a quantidade de dias considerada e o limite diário. A quantidade é derivada de parcelas × 30, limitada a 365 dias, pela função `diasIofConsiderados` em `domain/emprestimo-calculos.ts`.
+
 ## Limites e convenções
 
 - A facade coordena estado e regras da planilha; a página coordena eventos da interface e efeitos de arquivo; componentes filhos emitem ações em vez de modificar listas persistidas diretamente.
@@ -156,6 +168,7 @@ Tokens compartilhados de cor, superfície, foco, raio e sombra são definidos em
 - Dados do gráfico devem ser derivados das listas, sem armazenar cópias calculadas no estado.
 - Mudanças no esquema persistido devem preservar compatibilidade com estados anteriores ou definir como tratá-los.
 - Mudanças em validações devem manter interface, importação CSV e validação de armazenamento consistentes quando a mesma regra se aplica.
+- Para informativos contextuais, seguir o padrão de ícone `?`, acionamento acessível e conteúdo financeiro explicado em [Informativos contextuais](#informativos-contextuais).
 
 ## Testes
 

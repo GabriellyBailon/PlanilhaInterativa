@@ -133,12 +133,21 @@
         />
       </div>
       <div class="resumo-iof" *ngIf="iofEstimadoNovo !== null && valorContratadoNovo !== null">
-        <p>IOF estimado: <strong>{{ iofEstimadoNovo | brl }}</strong></p>
+        <div class="valor-iof">
+          IOF estimado:
+          <details class="informativo-iof" *ngIf="taxaIofEstimadoNovo !== null">
+            <summary aria-label="Mostrar a taxa usada no cálculo do IOF">?</summary>
+            <p>
+              Taxa utilizada:
+              <strong>{{ (taxaIofEstimadoNovo / 100) | percent: '1.2-4' }}</strong> sobre o valor inicial.
+              Regra simplificada para pessoa física: 0,38% + 0,0082% ao dia, com dias calculados
+              por parcelas × 30 e limite de 365 dias. Dias considerados neste cálculo:
+              <strong>{{ diasIofConsideradosNovo }}</strong> de 365 dias.
+            </p>
+          </details>
+          <strong>{{ iofEstimadoNovo | brl }}</strong>
+        </div>
         <p>Valor financiado com IOF: <strong>{{ valorContratadoNovo | brl }}</strong></p>
-        <small>
-          Estimativa simplificada para pessoa física: 0,38% + 0,0082% ao dia, considerando
-          30 dias por parcela e limite de 365 dias.
-        </small>
       </div>
       <button type="submit" [disabled]="!podeCadastrar">Adicionar empréstimo</button>
     </form>

@@ -1,9 +1,11 @@
 import {
   calcularIof,
   cronogramaParcelasEmprestimo,
+  diasIofConsiderados,
   jurosTotaisEstimados,
   simularAdiantamentoParcelas,
   taxaJurosMensalEstimada,
+  taxaIofPercentual,
   valorTotalPagoEstimado,
 } from './emprestimo-calculos';
 
@@ -11,6 +13,14 @@ describe('Cálculos de empréstimos', () => {
   it('estima o IOF simplificado sobre o valor inicial e limita a alíquota diária a 365 dias', () => {
     expect(calcularIof(1000, 10)).toBe(28.4);
     expect(calcularIof(1000, 24)).toBe(33.73);
+    expect(taxaIofPercentual(10)).toBeCloseTo(2.84, 8);
+    expect(taxaIofPercentual(24)).toBeCloseTo(3.373, 8);
+    expect(diasIofConsiderados(10)).toBe(300);
+    expect(diasIofConsiderados(13)).toBe(365);
+    expect(diasIofConsiderados(24)).toBe(365);
+    expect(diasIofConsiderados(0)).toBeNull();
+    expect(diasIofConsiderados(1.5)).toBeNull();
+    expect(taxaIofPercentual(0)).toBeNull();
     expect(calcularIof(0, 10)).toBeNull();
     expect(calcularIof(1000, 0)).toBeNull();
   });

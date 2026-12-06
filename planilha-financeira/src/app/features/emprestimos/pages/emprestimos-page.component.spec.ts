@@ -1,4 +1,7 @@
+import { ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { EmprestimoItemComponent } from '../components/emprestimo-item/emprestimo-item.component';
 import { EmprestimosPageComponent } from './emprestimos-page.component';
 import { EMPRESTIMOS_STORAGE_KEY } from '../data-access/emprestimos-storage.service';
 
@@ -35,6 +38,15 @@ describe('Página de empréstimos', () => {
     expect(fixture.nativeElement.querySelector('.resumo-iof')?.textContent).toContain(
       'R$ 34,08',
     );
+    const informativoIof = fixture.nativeElement.querySelector(
+      '.resumo-iof .informativo-iof',
+    ) as HTMLDetailsElement;
+    expect(informativoIof.querySelector('summary')?.textContent?.trim()).toBe('?');
+    informativoIof.open = true;
+    fixture.detectChanges();
+    expect(informativoIof.textContent).toContain('Taxa utilizada');
+    expect(informativoIof.textContent).toMatch(/2[,.]84%/);
+    expect(informativoIof.textContent).toMatch(/Dias considerados neste cálculo:\s*300 de 365 dias/);
     pagina.cadastrarEmprestimo();
     fixture.detectChanges();
 
@@ -43,6 +55,16 @@ describe('Página de empréstimos', () => {
     expect(pagina.emprestimos[0].valorInicial).toBe(1200);
     expect(pagina.emprestimos[0].iof).toBe(34.08);
     expect(pagina.emprestimos[0].valorContratado).toBe(1234.08);
+    const item = fixture.nativeElement.querySelector('app-emprestimo-item') as HTMLElement;
+    const informativoEmprestimo = item.querySelector(
+      '.resumo-emprestimo .informativo-iof',
+    ) as HTMLDetailsElement;
+    expect(informativoEmprestimo.querySelector('summary')?.textContent?.trim()).toBe('?');
+    informativoEmprestimo.open = true;
+    fixture.detectChanges();
+    expect(informativoEmprestimo.textContent).toMatch(
+      /Dias considerados neste cálculo:\s*300 de 365 dias/,
+    );
     expect(fixture.nativeElement.textContent).toContain('Banco');
     expect(JSON.parse(localStorage.getItem(EMPRESTIMOS_STORAGE_KEY) ?? '{}').emprestimos.length)
       .toBe(1);
@@ -75,6 +97,20 @@ describe('Página de empréstimos', () => {
     (item.querySelector('.editar-registro') as HTMLButtonElement).click();
     fixture.detectChanges();
     expect(item.querySelector('.formulario-emprestimo')).toBeTruthy();
+    const componenteItem = fixture.debugElement.query(
+      By.directive(EmprestimoItemComponent),
+    ).componentInstance as EmprestimoItemComponent;
+    componenteItem.parcelas = 13;
+    fixture.debugElement
+      .query(By.directive(EmprestimoItemComponent))
+      .injector.get(ChangeDetectorRef)
+      .detectChanges();
+    const informativoEditado = item.querySelector(
+      '.previsao-iof .informativo-iof',
+    ) as HTMLDetailsElement;
+    expect(informativoEditado.textContent).toMatch(
+      /Dias considerados neste cálculo:\s*365 de 365 dias/,
+    );
 
     (item.querySelector('.editar-registro') as HTMLButtonElement).click();
     fixture.detectChanges();

@@ -38,14 +38,29 @@ export function emprestimoValido(emprestimo: NovoEmprestimo): boolean {
 }
 
 export function calcularIof(valorInicial: number, parcelas: number): number | null {
-  if (!numeroPositivo(valorInicial) || !Number.isInteger(parcelas) || parcelas < 1) {
+  const taxaPercentual = taxaIofPercentual(parcelas);
+  if (!numeroPositivo(valorInicial) || taxaPercentual === null) {
     return null;
   }
 
-  const dias = Math.min(parcelas * 30, IOF_DIAS_MAXIMOS);
-  return arredondarCentavos(
-    valorInicial * (IOF_ADICIONAL_PF + IOF_DIARIO_PF * dias),
-  );
+  return arredondarCentavos((valorInicial * taxaPercentual) / 100);
+}
+
+export function taxaIofPercentual(parcelas: number): number | null {
+  const dias = diasIofConsiderados(parcelas);
+  if (dias === null) {
+    return null;
+  }
+
+  return (IOF_ADICIONAL_PF + IOF_DIARIO_PF * dias) * 100;
+}
+
+export function diasIofConsiderados(parcelas: number): number | null {
+  if (!Number.isInteger(parcelas) || parcelas < 1) {
+    return null;
+  }
+
+  return Math.min(parcelas * 30, IOF_DIAS_MAXIMOS);
 }
 
 export function valorContratadoComIof(valorInicial: number, parcelas: number): number | null {

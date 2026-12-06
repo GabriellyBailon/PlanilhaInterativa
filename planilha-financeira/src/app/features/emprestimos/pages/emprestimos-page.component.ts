@@ -7,7 +7,7 @@ import {
   ViewChild,
   inject,
 } from '@angular/core';
-import { NgFor, NgIf } from '@angular/common';
+import { NgFor, NgIf, PercentPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { BrlCurrencyDirective } from '../../../shared/directives/brl-currency.directive';
 import { BrlPipe } from '../../../shared/pipes/brl.pipe';
@@ -16,15 +16,25 @@ import { EmprestimosFacade } from '../data-access/emprestimos.facade';
 import {
   calcularIof,
   CREDOR_MAXIMO,
+  diasIofConsiderados,
   emprestimoValido,
   saldoDevedor,
+  taxaIofPercentual,
   valorContratadoComIof,
 } from '../domain/emprestimo-calculos';
 import { Emprestimo, NovoEmprestimo } from '../domain/emprestimo.model';
 
 @Component({
   selector: 'app-emprestimos-page',
-  imports: [FormsModule, NgFor, NgIf, BrlCurrencyDirective, BrlPipe, EmprestimoItemComponent],
+  imports: [
+    FormsModule,
+    PercentPipe,
+    NgFor,
+    NgIf,
+    BrlCurrencyDirective,
+    BrlPipe,
+    EmprestimoItemComponent,
+  ],
   providers: [EmprestimosFacade],
   templateUrl: './emprestimos-page.component.html',
   styleUrl: './emprestimos-page.component.css',
@@ -135,6 +145,14 @@ export class EmprestimosPageComponent implements OnInit {
 
   get valorContratadoNovo(): number | null {
     return valorContratadoComIof(this.valorInicialNovo, this.parcelasNovas);
+  }
+
+  get taxaIofEstimadoNovo(): number | null {
+    return taxaIofPercentual(this.parcelasNovas);
+  }
+
+  get diasIofConsideradosNovo(): number | null {
+    return diasIofConsiderados(this.parcelasNovas);
   }
 
   ngOnInit(): void {
