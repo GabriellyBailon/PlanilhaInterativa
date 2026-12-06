@@ -93,6 +93,8 @@ describe('Componente de cartão de crédito', () => {
     componente.descricaoNovaCompra = 'Notebook';
     componente.valorTotalNovaCompra = 1200;
     componente.parcelasNovaCompra = 12;
+    componente.parcelaAtualNovaCompra = 10;
+    componente.parcelaAtualPagaNovaCompra = true;
 
     componente.aoAdicionarCompra();
 
@@ -100,10 +102,14 @@ describe('Componente de cartão de crédito', () => {
       descricao: 'Notebook',
       valorTotal: 1200,
       parcelas: 12,
+      parcelaAtual: 10,
+      parcelaAtualPaga: true,
     });
     expect(componente.descricaoNovaCompra).toBe('');
     expect(componente.valorTotalNovaCompra).toBe(0);
     expect(componente.parcelasNovaCompra).toBe(1);
+    expect(componente.parcelaAtualNovaCompra).toBe(1);
+    expect(componente.parcelaAtualPagaNovaCompra).toBeFalse();
   });
 
   it('calcula as porcentagens das barras e limita a largura visual ao máximo', () => {

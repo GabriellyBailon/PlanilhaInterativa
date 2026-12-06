@@ -168,6 +168,9 @@ export class CartoesStorageService {
       const valorTotal = registro['valorTotal'];
       const parcelas = registro['parcelas'];
       const criadoEm = this.validarCriadoEm(registro['criadoEm']);
+      const parcelaAtual = registro['parcelaAtual'] ?? 1;
+      const parcelaAtualPaga = registro['parcelaAtualPaga'] ?? false;
+      const mesReferencia = this.validarMesReferencia(registro['mesReferencia'], criadoEm);
 
       if (
         typeof id !== 'number' ||
@@ -179,6 +182,12 @@ export class CartoesStorageService {
         typeof parcelas !== 'number' ||
         !Number.isInteger(parcelas) ||
         parcelas < 1 ||
+        typeof parcelaAtual !== 'number' ||
+        !Number.isInteger(parcelaAtual) ||
+        parcelaAtual < 1 ||
+        parcelaAtual > parcelas ||
+        typeof parcelaAtualPaga !== 'boolean' ||
+        !mesReferencia ||
         (registro['criadoEm'] !== undefined && registro['criadoEm'] !== null && !criadoEm)
       ) {
         return null;
@@ -189,6 +198,9 @@ export class CartoesStorageService {
         descricao: descricao.trim(),
         valorTotal,
         parcelas,
+        parcelaAtual,
+        parcelaAtualPaga,
+        mesReferencia,
         ...(criadoEm ? { criadoEm } : {}),
       });
     }
@@ -255,5 +267,22 @@ export class CartoesStorageService {
       return undefined;
     }
     return valor;
+  }
+
+  private validarMesReferencia(valor: unknown, criadoEm?: string): string | null {
+    if (valor !== undefined && valor !== null) {
+      if (typeof valor !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(valor)) {
+        return null;
+      }
+      return valor;
+    }
+
+    if (criadoEm) {
+      const data = new Date(criadoEm);
+      return `${data.getFullYear()}-${String(data.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    const hoje = new Date();
+    return `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}`;
   }
 }

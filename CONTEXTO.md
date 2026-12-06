@@ -128,8 +128,11 @@ interface CompraCartao {
   id: number;
   descricao: string;
   valorTotal: number; // sempre > 0
-  parcelas: number;   // inteiro > 0
-  criadoEm?: string;  // ISO 8601
+  parcelas: number;          // inteiro > 0
+  parcelaAtual?: number;     // inteiro entre 1 e parcelas; legado assume 1
+  parcelaAtualPaga?: boolean; // parcela do mês de referência já foi paga
+  mesReferencia?: string;    // YYYY-MM; legado deriva de criadoEm
+  criadoEm?: string;         // ISO 8601
 }
 
 interface CartaoCredito {
@@ -151,8 +154,8 @@ interface EstadoCartoes {
 ```
 
 - **limite total:** soma dos limites dos cartões
-- **fatura projetada:** `valorFatura + soma das parcelas mensais` (cada parcela arredondada para centavos)
-- **limite comprometido:** `valorFatura + soma do valor total das compras parceladas`
+- **fatura projetada:** `valorFatura + parcelas que vencem neste mês e ainda não foram pagas` (parcelas arredondadas para centavos)
+- **limite comprometido:** `valorFatura + saldo das parcelas ainda não quitadas`
 - **limite disponível:** `limite - limite comprometido` (por cartão; no total, soma dos limites menos o comprometido de todos)
 
 O modelo e a persistência ainda mantêm `gastos`, mas a interface atual não exibe nem permite gerenciar gastos individuais; o fluxo disponível é o de compras parceladas.
@@ -172,11 +175,12 @@ O modelo e a persistência ainda mantêm `gastos`, mas a interface atual não ex
 - A estrutura é repetível: a página renderiza um componente por cartão (`CartaoItemComponent`); o cadastro começa por um cartão e permite incluir outros.
 - Com mais de um cartão, a página oferece grade de até três cartões por linha (responsiva) ou navegação por nome com um cartão selecionado; a ordenação padrão é alfabética e também pode ser por maior fatura projetada ou maior limite.
 - A cor do título é inferida do nome do cartão, sem diferenciar caixa ou acentos: Nubank/Nu roxo; Itaú e Inter laranja; Santander e Bradesco vermelho; Banco do Brasil/Ourocard amarelo; Mercado Pago azul claro; PicPay verde claro; Sofisa azul-esverdeado; Caixa azul; C6 grafite; Neon azul-arroxeado; Sicoob e Sicredi verde. Nomes não reconhecidos usam a cor padrão.
-- Resumo no topo: limite total, fatura total estimada e limite disponível. A fatura estimada soma a fatura atual às parcelas mensais arredondadas para centavos; o limite comprometido soma a fatura atual ao valor total das compras parceladas.
-- Compras parceladas podem ser adicionadas com descrição, valor total e número de parcelas, e removidas com confirmação. Os dados do cartão podem ser atualizados; a remoção de cartões e a ação de limpar tudo também pedem confirmação.
+- Resumo no topo: limite total, fatura total estimada e limite disponível. A fatura estimada soma a fatura atual às parcelas que vencem neste mês e ainda não foram pagas; o limite comprometido soma a fatura atual ao saldo das parcelas ainda não quitadas.
+- Compras parceladas podem ser adicionadas com descrição, valor total, quantidade de parcelas e número da parcela atual. O mês de referência é definido no cadastro; a tela calcula as parcelas restantes e o mês previsto de quitação, assumindo que os pagamentos seguem em dia. A opção “Parcela deste mês já paga” exclui essa parcela da fatura projetada e do saldo comprometido, mas não representa o pagamento da fatura inteira. Compras podem ser removidas com confirmação.
+- Dados antigos sem parcela atual, status de pagamento ou mês de referência são normalizados como parcela 1, não paga, e usam `criadoEm` como referência quando disponível; sem data, usam o mês atual. Os dados do cartão podem ser atualizados; a remoção de cartões e a ação de limpar tudo também pedem confirmação.
 - Cada cartão mostra indicadores de fatura estimada e limite comprometido. A tela atual não expõe operações sobre gastos individuais, embora o modelo e a persistência ainda mantenham esses dados.
-- O dia de vencimento recebe destaque quando é anterior ao dia atual do mês. O aviso indica somente que a data passou; a interface não registra se a fatura foi paga.
-- Validações: nome obrigatório (até 80 caracteres), limite &gt; 0, vencimento inteiro de 1 a 31, fatura ≥ 0; compras exigem descrição, valor total &gt; 0 e número inteiro de parcelas &gt; 0.
+- O dia de vencimento recebe destaque quando é anterior ao dia atual do mês. O aviso indica somente que a data passou; a interface não registra o pagamento da fatura inteira.
+- Validações: nome obrigatório (até 80 caracteres), limite &gt; 0, vencimento inteiro de 1 a 31, fatura ≥ 0; compras exigem descrição, valor total &gt; 0, número inteiro de parcelas &gt; 0 e parcela atual inteira entre 1 e a quantidade total.
 - Persistência em `localStorage` (`cartoes-credito:v1`) com validação do JSON; dados inválidos são ignorados.
 
 ### Cabeçalho
@@ -285,6 +289,7 @@ Registre aqui cada feature ou ajuste relevante (mais recente no topo).
 
 | Data | Tipo | Descrição | Arquivos principais |
 |------|------|-----------|---------------------|
+| 2026-12-06 | Feature/Docs | Cadastro da parcela atual, indicação de parcela do mês paga, previsão de quitação e cálculo do saldo restante comprometido no limite | `src/app/features/cartoes/`, `planilha-financeira/README.md`, `planilha-financeira/docs/arquitetura.md`, `CONTEXTO.md` |
 | 2026-12-06 | Feature/Docs | Seletor de tema Claro/Escuro/Sistema com persistência e sincronização com o sistema; destaque acessível para dia de vencimento já passado, sem status de pagamento | `src/app/shared/services/theme.service.ts`, `src/app/shared/components/menu-principal/`, `src/styles.css`, `src/app/features/cartoes/components/cartao-item/`, `planilha-financeira/README.md`, `planilha-financeira/docs/arquitetura.md`, `CONTEXTO.md` |
 | 2026-12-06 | Feature/Docs | Melhorias na visualização de cartões: grade responsiva limitada a três por linha, seleção por nome, ordenação por nome/fatura/limite e cores de título por banco identificado | `src/app/features/cartoes/`, `planilha-financeira/README.md`, `planilha-financeira/docs/arquitetura.md`, `CONTEXTO.md` |
 | 2026-12-06 | Feature | Página de cartões de crédito (limite, vencimento, fatura projetada e compras parceladas) com cadastro repetível e menu entre Planilha e Cartões | `src/app/features/cartoes/`, `src/app/shared/components/menu-principal/`, `app.routes.ts`, `app.component.*`, `README.md`, `CONTEXTO.md` |

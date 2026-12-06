@@ -5,18 +5,22 @@ import {
   diaVencimentoValido,
   gastoCartaoValido,
   limiteDisponivel,
+  limiteComprometido,
+  mesQuitacaoCompra,
   nomeCartaoValido,
   numeroNaoNegativo,
   numeroPositivo,
+  parcelaAtualCompra,
+  parcelasRestantesCompra,
   sanitizarNomeCartao,
   somarFaturas,
+  somarCompras,
   somarGastos,
   somarGastosDosCartoes,
   somarLimites,
   somarLimitesComprometidos,
   somarParcelasMensais,
   valorFaturaProjetada,
-  limiteComprometido,
 } from './cartao-calculos';
 import { CartaoCredito } from './cartao.model';
 
@@ -90,6 +94,32 @@ describe('Cálculos de cartões de crédito', () => {
     expect(somarGastosDosCartoes([cartaoNubank, cartaoInter])).toBe(200);
     expect(somarGastos([])).toBe(0);
     expect(somarLimites([])).toBe(0);
+  });
+
+  it('considera parcelas pagas, parcelas restantes e mês previsto de quitação', () => {
+    const janeiro = new Date(2026, 0, 15);
+    const compra = {
+      id: 2,
+      descricao: 'Notebook',
+      valorTotal: 1000,
+      parcelas: 12,
+      parcelaAtual: 10,
+      parcelaAtualPaga: true,
+      mesReferencia: '2026-01',
+    };
+
+    expect(somarCompras([compra], janeiro)).toBe(166.67);
+    expect(limiteComprometido({ valorFatura: 0, compras: [compra] }, janeiro)).toBe(166.67);
+    expect(somarParcelasMensais([compra], janeiro)).toBe(0);
+    expect(valorFaturaProjetada({ valorFatura: 0, compras: [compra] }, janeiro)).toBe(0);
+    expect(parcelaAtualCompra(compra, new Date(2026, 1, 1))).toBe(11);
+    expect(parcelasRestantesCompra(compra, new Date(2026, 1, 1))).toBe(2);
+    expect(somarParcelasMensais([compra], new Date(2026, 1, 1))).toBe(83.33);
+    expect(mesQuitacaoCompra(compra)).toEqual(new Date(2026, 2, 1));
+
+    const compraNaoPaga = { ...compra, parcelaAtualPaga: false };
+    expect(somarCompras([compraNaoPaga], janeiro)).toBe(250);
+    expect(somarParcelasMensais([compraNaoPaga], janeiro)).toBe(83.33);
   });
 
   it('classifica valores financeiros como na planilha', () => {

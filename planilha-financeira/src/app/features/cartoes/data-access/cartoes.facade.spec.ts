@@ -36,7 +36,17 @@ describe('Fachada de cartões de crédito', () => {
         diaVencimento: 10,
         valorFatura: 300,
         gastos: [{ id: 1, descricao: 'Mercado', valor: 80 }],
-        compras: [{ id: 1, descricao: 'Notebook', valorTotal: 1200, parcelas: 12 }],
+        compras: [
+          {
+            id: 1,
+            descricao: 'Notebook',
+            valorTotal: 1200,
+            parcelas: 12,
+            parcelaAtual: 1,
+            parcelaAtualPaga: false,
+            mesReferencia: `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}`,
+          },
+        ],
       },
     ];
 
@@ -175,11 +185,41 @@ describe('Fachada de cartões de crédito', () => {
     fachada.cadastrarCartao(cartaoValido);
 
     expect(
-      fachada.adicionarCompra(1, { descricao: ' Notebook ', valorTotal: 1200, parcelas: 12 }),
+      fachada.adicionarCompra(1, {
+        descricao: ' Notebook ',
+        valorTotal: 1200,
+        parcelas: 12,
+        parcelaAtual: 1,
+        parcelaAtualPaga: false,
+      }),
     ).toBeTrue();
-    expect(fachada.adicionarCompra(1, { descricao: ' ', valorTotal: 1200, parcelas: 12 })).toBeFalse();
-    expect(fachada.adicionarCompra(1, { descricao: 'TV', valorTotal: 1200, parcelas: 0 })).toBeFalse();
-    expect(fachada.adicionarCompra(99, { descricao: 'TV', valorTotal: 1200, parcelas: 12 })).toBeFalse();
+    expect(
+      fachada.adicionarCompra(1, {
+        descricao: ' ',
+        valorTotal: 1200,
+        parcelas: 12,
+        parcelaAtual: 1,
+        parcelaAtualPaga: false,
+      }),
+    ).toBeFalse();
+    expect(
+      fachada.adicionarCompra(1, {
+        descricao: 'TV',
+        valorTotal: 1200,
+        parcelas: 0,
+        parcelaAtual: 1,
+        parcelaAtualPaga: false,
+      }),
+    ).toBeFalse();
+    expect(
+      fachada.adicionarCompra(99, {
+        descricao: 'TV',
+        valorTotal: 1200,
+        parcelas: 12,
+        parcelaAtual: 1,
+        parcelaAtualPaga: false,
+      }),
+    ).toBeFalse();
 
     const compra = fachada.cartoes[0].compras[0];
     expect(compra.descricao).toBe('Notebook');

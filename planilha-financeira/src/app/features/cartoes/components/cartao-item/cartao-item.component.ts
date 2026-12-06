@@ -14,7 +14,10 @@ import { BrlPipe } from '../../../../shared/pipes/brl.pipe';
 import {
   cartaoCadastroValido,
   compraCartaoValida,
+  mesQuitacaoCompra,
   NOME_CARTAO_MAXIMO,
+  parcelaAtualCompra,
+  parcelasRestantesCompra,
 } from '../../domain/cartao-calculos';
 import {
   CartaoCredito,
@@ -51,6 +54,8 @@ export class CartaoItemComponent implements OnChanges {
   descricaoNovaCompra = '';
   valorTotalNovaCompra = 0;
   parcelasNovaCompra = 1;
+  parcelaAtualNovaCompra = 1;
+  parcelaAtualPagaNovaCompra = false;
 
   get vencimentoPassou(): boolean {
     return this.cartao.diaVencimento < new Date().getDate();
@@ -117,6 +122,8 @@ export class CartaoItemComponent implements OnChanges {
       this.descricaoNovaCompra,
       this.valorTotalNovaCompra,
       this.parcelasNovaCompra,
+      this.parcelaAtualNovaCompra,
+      this.parcelaAtualPagaNovaCompra,
     );
   }
 
@@ -166,14 +173,32 @@ export class CartaoItemComponent implements OnChanges {
       descricao: this.descricaoNovaCompra,
       valorTotal: this.valorTotalNovaCompra,
       parcelas: this.parcelasNovaCompra,
+      parcelaAtual: this.parcelaAtualNovaCompra,
+      parcelaAtualPaga: this.parcelaAtualPagaNovaCompra,
     });
     this.descricaoNovaCompra = '';
     this.valorTotalNovaCompra = 0;
     this.parcelasNovaCompra = 1;
+    this.parcelaAtualNovaCompra = 1;
+    this.parcelaAtualPagaNovaCompra = false;
   }
 
   trackByCompra(_index: number, compra: CompraCartao): number {
     return compra.id;
+  }
+
+  parcelaAtual(compra: CompraCartao): number {
+    return parcelaAtualCompra(compra);
+  }
+
+  parcelasRestantes(compra: CompraCartao): number {
+    return parcelasRestantesCompra(compra);
+  }
+
+  previsaoQuitacao(compra: CompraCartao): string {
+    return new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' }).format(
+      mesQuitacaoCompra(compra),
+    );
   }
 
   private sincronizarCamposDoCartao(): void {

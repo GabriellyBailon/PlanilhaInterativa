@@ -92,6 +92,14 @@ Se o JSON não puder ser lido ou validado, `carregar()` retorna `null`. `salvar(
 
 O seletor no menu oferece as preferências `light` (Claro), `dark` (Escuro) e `system` (Sistema). Sem preferência salva válida, o tema inicial é Claro. O `ThemeService` persiste a escolha em `localStorage` na chave `planilha-financeira:theme`, aplica o atributo `data-theme` ao elemento raiz do documento e, na opção Sistema, acompanha `prefers-color-scheme: dark`, inclusive quando a preferência do dispositivo muda. O serviço aceita somente os três valores conhecidos ao carregar a preferência.
 
+### Cartões de crédito
+
+`CartoesPageComponent` compõe um `CartaoItemComponent` por cartão e encaminha as ações para `CartoesFacade`, que valida os dados, atualiza os cálculos derivados e persiste pela `CartoesStorageService` na chave `cartoes-credito:v1`. Os cálculos ficam em `domain/cartao-calculos.ts`.
+
+Ao cadastrar uma compra parcelada, o formulário recebe o total de parcelas, a parcela atual e se essa parcela do mês já foi paga. O mês de referência (`YYYY-MM`) é definido automaticamente. O limite comprometido soma a fatura atual ao saldo proporcional das parcelas não quitadas; a fatura projetada soma à fatura atual somente as parcelas que ainda vencem no mês, arredondadas para centavos. A previsão de quitação avança conforme o mês de referência, assumindo pagamentos em dia. A marcação de parcela paga não é um controle de pagamento da fatura inteira.
+
+Na leitura do armazenamento, compras antigas sem os novos campos são normalizadas para parcela 1, não paga, com o mês de referência derivado de `criadoEm` quando disponível; sem essa data, usa-se o mês atual. A validação rejeita número de parcela fora do intervalo de 1 até o total de parcelas.
+
 ### Importação e exportação CSV
 
 ```text

@@ -224,7 +224,15 @@ export class CartoesFacade {
   }
 
   adicionarCompra(cartaoId: number, nova: NovaCompraCartao): boolean {
-    if (!compraCartaoValida(nova.descricao, nova.valorTotal, nova.parcelas)) {
+    if (
+      !compraCartaoValida(
+        nova.descricao,
+        nova.valorTotal,
+        nova.parcelas,
+        nova.parcelaAtual,
+        nova.parcelaAtualPaga,
+      )
+    ) {
       return false;
     }
 
@@ -238,6 +246,9 @@ export class CartoesFacade {
       descricao: nova.descricao.trim(),
       valorTotal: this.asNumero(nova.valorTotal),
       parcelas: nova.parcelas,
+      parcelaAtual: nova.parcelaAtual,
+      parcelaAtualPaga: nova.parcelaAtualPaga,
+      mesReferencia: this.mesAtual(),
       criadoEm: new Date().toISOString(),
     };
     this.substituirCartao(cartaoId, { ...cartao, compras: [...cartao.compras, compra] });
@@ -318,6 +329,11 @@ export class CartoesFacade {
   private asNumero(valor: unknown): number {
     const numero = typeof valor === 'number' ? valor : Number(valor);
     return Number.isFinite(numero) && numero >= 0 ? numero : 0;
+  }
+
+  private mesAtual(): string {
+    const hoje = new Date();
+    return `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}`;
   }
 
   private converterDataHoraLocalParaIso(valor: string): string | null {

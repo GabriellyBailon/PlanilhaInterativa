@@ -13,7 +13,17 @@ describe('Armazenamento de cartões de crédito', () => {
         diaVencimento: 10,
         valorFatura: 150,
         gastos: [{ id: 1, descricao: 'Mercado', valor: 80, criadoEm: '2026-12-01T12:00:00.000Z' }],
-        compras: [{ id: 1, descricao: 'Notebook', valorTotal: 1200, parcelas: 12 }],
+        compras: [
+          {
+            id: 1,
+            descricao: 'Notebook',
+            valorTotal: 1200,
+            parcelas: 12,
+            parcelaAtual: 1,
+            parcelaAtualPaga: false,
+            mesReferencia: '2026-01',
+          },
+        ],
       },
     ],
     nextId: 2,
@@ -88,6 +98,43 @@ describe('Armazenamento de cartões de crédito', () => {
       nextId: 5,
       nextGastoId: 1,
       nextCompraId: 1,
+    });
+  });
+
+  it('migra compras antigas para a primeira parcela e usa a data de cadastro como referência', () => {
+    localStorage.setItem(
+      CARTOES_STORAGE_KEY,
+      JSON.stringify({
+        cartoes: [
+          {
+            id: 1,
+            nome: 'Visa',
+            limite: 1000,
+            diaVencimento: 10,
+            valorFatura: 0,
+            compras: [
+              {
+                id: 1,
+                descricao: 'Compra antiga',
+                valorTotal: 120,
+                parcelas: 12,
+                criadoEm: '2026-01-15T12:00:00.000Z',
+              },
+            ],
+          },
+        ],
+      }),
+    );
+
+    expect(service.carregar()?.cartoes[0].compras[0]).toEqual({
+      id: 1,
+      descricao: 'Compra antiga',
+      valorTotal: 120,
+      parcelas: 12,
+      parcelaAtual: 1,
+      parcelaAtualPaga: false,
+      mesReferencia: '2026-01',
+      criadoEm: '2026-01-15T12:00:00.000Z',
     });
   });
 

@@ -171,6 +171,30 @@
       />
     </div>
 
+    <div class="campo-formulario">
+      <label [for]="'compra-parcela-atual-' + cartao.id">Parcela atual</label>
+      <input
+        [id]="'compra-parcela-atual-' + cartao.id"
+        type="number"
+        name="parcelaAtualCompra"
+        [(ngModel)]="parcelaAtualNovaCompra"
+        min="1"
+        [max]="parcelasNovaCompra"
+        step="1"
+        required
+      />
+    </div>
+
+    <label class="campo-parcela-paga" [for]="'compra-parcela-paga-' + cartao.id">
+      <input
+        [id]="'compra-parcela-paga-' + cartao.id"
+        type="checkbox"
+        name="parcelaAtualPagaCompra"
+        [(ngModel)]="parcelaAtualPagaNovaCompra"
+      />
+      Parcela deste mês já paga
+    </label>
+
     <button type="submit" [disabled]="!podeAdicionarCompra">Cadastrar compra</button>
   </form>
 
@@ -178,8 +202,18 @@
     <li class="item item-compra" *ngFor="let compra of cartao.compras; trackBy: trackByCompra">
       <div class="detalhe-compra">
         <span class="item-descricao">{{ compra.descricao }}</span>
-        <span>{{ compra.valorTotal | brl }} em {{ compra.parcelas }}x</span>
+        <span>
+          {{ compra.valorTotal | brl }} em {{ compra.parcelas }}x · parcela
+          {{ parcelaAtual(compra) }}/{{ compra.parcelas }}
+        </span>
         <small>Parcela mensal estimada: {{ (compra.valorTotal / compra.parcelas) | brl }}</small>
+        <small *ngIf="parcelasRestantes(compra) > 0">
+          {{ parcelasRestantes(compra) }} parcela(s) restantes · quitação prevista em
+          {{ previsaoQuitacao(compra) }}
+        </small>
+        <small *ngIf="parcelasRestantes(compra) === 0">
+          Compra quitada em {{ previsaoQuitacao(compra) }}
+        </small>
       </div>
       <button
         type="button"

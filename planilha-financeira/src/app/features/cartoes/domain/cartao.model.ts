@@ -10,6 +10,9 @@ export interface CompraCartao {
   descricao: string;
   valorTotal: number;
   parcelas: number;
+  parcelaAtual?: number;
+  parcelaAtualPaga?: boolean;
+  mesReferencia?: string;
   criadoEm?: string;
 }
 
@@ -46,6 +49,8 @@ export interface NovaCompraCartao {
   descricao: string;
   valorTotal: number;
   parcelas: number;
+  parcelaAtual: number;
+  parcelaAtualPaga: boolean;
 }
 
 export interface EdicaoGastoAtiva {

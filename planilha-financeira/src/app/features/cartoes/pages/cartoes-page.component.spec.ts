@@ -126,7 +126,13 @@ describe('Página de cartões de crédito', () => {
     pagina.cartoes = [{ ...cartao, compras: [] }];
     fixture.detectChanges();
 
-    pagina.adicionarCompra(1, { descricao: 'Notebook', valorTotal: 1200, parcelas: 12 });
+    pagina.adicionarCompra(1, {
+      descricao: 'Notebook',
+      valorTotal: 1200,
+      parcelas: 12,
+      parcelaAtual: 1,
+      parcelaAtualPaga: false,
+    });
     expect(pagina.cartoes[0].compras[0].valorTotal).toBe(1200);
     expect(pagina.cartoes[0].compras[0].parcelas).toBe(12);
     expect(pagina.faturaProjetadaDoCartao(pagina.cartoes[0])).toBe(250);
