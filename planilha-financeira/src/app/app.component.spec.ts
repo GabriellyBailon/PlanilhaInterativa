@@ -4,6 +4,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { AppComponent } from './app.component';
 import { routes } from './app.routes';
 import { CartoesPageComponent } from './features/cartoes/pages/cartoes-page.component';
+import { EmprestimosPageComponent } from './features/emprestimos/pages/emprestimos-page.component';
 import { PlanilhaPageComponent } from './features/planilha/pages/planilha-page.component';
 
 describe('Aplicação principal', () => {
@@ -38,6 +39,17 @@ describe('Aplicação principal', () => {
 
     const harness = await RouterTestingHarness.create();
     const page = await harness.navigateByUrl('/cartoes', CartoesPageComponent);
+
+    expect(page).toBeTruthy();
+  });
+
+  it('carrega a página de empréstimos na rota correspondente', async () => {
+    await TestBed.configureTestingModule({
+      providers: [provideRouter(routes)],
+    }).compileComponents();
+
+    const harness = await RouterTestingHarness.create();
+    const page = await harness.navigateByUrl('/emprestimos', EmprestimosPageComponent);
 
     expect(page).toBeTruthy();
   });

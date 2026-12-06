@@ -4,23 +4,26 @@ Este documento descreve como o Planejador de Finanças está organizado hoje e c
 
 ## Visão geral
 
-A aplicação é uma SPA Angular 19 baseada em componentes standalone. O ponto de entrada registra o locale `pt-BR`, configura `LOCALE_ID` e `DEFAULT_CURRENCY_CODE` como `BRL` e monta o componente raiz. O shell exibe o menu das ferramentas e o roteador carrega a planilha ou os cartões sob demanda.
+A aplicação é uma SPA Angular 19 baseada em componentes standalone. O ponto de entrada registra o locale `pt-BR`, configura `LOCALE_ID` e `DEFAULT_CURRENCY_CODE` como `BRL` e monta o componente raiz. O shell exibe o menu das ferramentas e o roteador carrega a planilha, os cartões ou os empréstimos sob demanda.
 
 ```text
 main.ts
   └── AppComponent
-        ├── MenuPrincipalComponent (Planilha e Cartões)
+        ├── MenuPrincipalComponent (Planilha, Cartões e Empréstimos)
         └── RouterOutlet
               ├── PlanilhaPageComponent (rota inicial lazy-loaded)
               │     ├── PlanilhaFacade
               │     ├── LancamentoCategoriaComponent
               │     └── GraficoCategoriasComponent
-              └── CartoesPageComponent (rota /cartoes lazy-loaded)
-                    ├── CartoesFacade
-                    └── CartaoItemComponent (um cartão por instância, repetível)
+              ├── CartoesPageComponent (rota /cartoes lazy-loaded)
+              │     ├── CartoesFacade
+              │     └── CartaoItemComponent (um cartão por instância, repetível)
+              └── EmprestimosPageComponent (rota /emprestimos lazy-loaded)
+                    ├── EmprestimosFacade
+                    └── EmprestimoItemComponent (um empréstimo por instância, repetível)
 ```
 
-O `PlanilhaFacade` e o `CartoesFacade`, fornecidos pelas respectivas páginas, coordenam estado, persistência e regras de aplicação; as páginas tratam eventos de interface e diálogos. Serviços de armazenamento isolam o `localStorage`; funções puras de domínio calculam totais. O `ThemeService`, fornecido na raiz, coordena a preferência de aparência da interface.
+O `PlanilhaFacade`, o `CartoesFacade` e o `EmprestimosFacade`, fornecidos pelas respectivas páginas, coordenam estado, persistência e regras de aplicação; as páginas tratam eventos de interface e diálogos. Serviços de armazenamento isolam o `localStorage`; funções puras de domínio calculam totais. A identificação de instituições financeiras e suas cores é compartilhada entre cartões e empréstimos em `src/app/shared/`. O `ThemeService`, fornecido na raiz, coordena a preferência de aparência da interface.
 
 ## Referência do código
 
@@ -40,9 +43,9 @@ git diff 5c1042c671b9429cce81f27ca958a5aeda3d128e..HEAD -- planilha-financeira/s
 | Área | Responsabilidade |
 |---|---|
 | `src/main.ts` e `src/app/app.config.ts` | Inicialização Angular, locale e configurações globais |
-| `src/app/app.routes.ts` e `src/app/app.config.ts` | Rotas lazy-loaded da planilha e dos cartões, fallback e configuração global do roteador |
+| `src/app/app.routes.ts` e `src/app/app.config.ts` | Rotas lazy-loaded da planilha, dos cartões e dos empréstimos, fallback e configuração global do roteador |
 | `src/app/app.component.ts` | Componente raiz; menu das ferramentas e `RouterOutlet` |
-| `src/app/shared/components/menu-principal/` | Navegação entre Planilha e Cartões e seleção do tema |
+| `src/app/shared/components/menu-principal/` | Navegação entre Planilha, Cartões e Empréstimos e seleção do tema |
 | `src/app/shared/services/theme.service.ts` | Preferência de tema, persistência e sincronização com a aparência do sistema |
 | `src/app/features/planilha/pages/` | Eventos e estado transitório da interface, diálogos, operações de arquivo e composição dos componentes |
 | `src/app/features/planilha/data-access/planilha.facade.ts` | Estado da planilha, regras de aplicação, cálculos derivados e coordenação da persistência |
@@ -54,9 +57,13 @@ git diff 5c1042c671b9429cce81f27ca958a5aeda3d128e..HEAD -- planilha-financeira/s
 | `src/app/features/cartoes/components/cartao-item/` | Cartão individual: dados, compras parceladas e emissão de ações para a página |
 | `src/app/features/cartoes/domain/` | Modelos e cálculos puros de limite, fatura, vencimento e compras parceladas |
 | `src/app/features/cartoes/data-access/` | Fachada e persistência isolada em `localStorage` (`cartoes-credito:v1`) |
-| `src/app/shared/` | Menu, serviço de tema, diretiva de entrada monetária e pipes reutilizáveis de moeda e data/hora |
+| `src/app/features/emprestimos/pages/` | Cadastro, resumo, filtros de visualização e ordenação e composição dos componentes |
+| `src/app/features/emprestimos/components/emprestimo-item/` | Empréstimo individual: resumo, edição sob demanda e ações de parcela |
+| `src/app/features/emprestimos/domain/` | Modelo, validações e cálculos de saldo, total pago e taxa mensal efetiva estimada |
+| `src/app/features/emprestimos/data-access/` | Fachada e persistência isolada em `localStorage` (`emprestimos:v1`) |
+| `src/app/shared/` | Menu, serviço de tema, utilitário e estilos compartilhados de identificação de instituições financeiras, diretiva monetária e pipes de moeda/data |
 
-Na planilha, os estilos da página ficam em `src/app/features/planilha/pages/styles/`; cada componente mantém seus próprios estilos e folha responsiva quando aplicável. Em cartões, a página usa `src/app/features/cartoes/pages/cartoes-page.component.css`, enquanto o cartão individual mantém seus estilos no diretório `src/app/features/cartoes/components/cartao-item/`. A página de cartões limita a grade a três colunas, adapta o número de colunas em telas menores e também oferece seleção por nome e ordenação alfabética, por fatura projetada ou por limite. A cor do título do cartão é inferida do nome para bancos reconhecidos.
+Na planilha, os estilos da página ficam em `src/app/features/planilha/pages/styles/`; cada componente mantém seus próprios estilos e folha responsiva quando aplicável. Em cartões, a página usa `src/app/features/cartoes/pages/cartoes-page.component.css`, enquanto o cartão individual mantém seus estilos no diretório `src/app/features/cartoes/components/cartao-item/`. A página de cartões limita a grade a três colunas, adapta o número de colunas em telas menores e também oferece seleção por nome e ordenação alfabética, por fatura projetada ou por limite. A página de empréstimos oferece grade ou seleção de um empréstimo e ordenação por credor, saldo, parcela mensal aberta ou valor contratado; esses controles aparecem a partir do primeiro registro. Os títulos de cartões e empréstimos usam o mesmo utilitário de identificação por nome e as mesmas cores para instituições reconhecidas.
 
 ## Estado e contratos principais
 
@@ -99,6 +106,14 @@ O seletor no menu oferece as preferências `light` (Claro), `dark` (Escuro) e `s
 Ao cadastrar uma compra parcelada, o formulário recebe o total de parcelas, a parcela atual e se essa parcela do mês já foi paga. O mês de referência (`YYYY-MM`) é definido automaticamente. O limite comprometido soma a fatura atual ao saldo proporcional das parcelas não quitadas; a fatura projetada soma à fatura atual somente as parcelas que ainda vencem no mês, arredondadas para centavos. A previsão de quitação avança conforme o mês de referência, assumindo pagamentos em dia. A marcação de parcela paga não é um controle de pagamento da fatura inteira.
 
 Na leitura do armazenamento, compras antigas sem os novos campos são normalizadas para parcela 1, não paga, com o mês de referência derivado de `criadoEm` quando disponível; sem essa data, usa-se o mês atual. A validação rejeita número de parcela fora do intervalo de 1 até o total de parcelas.
+
+### Empréstimos
+
+`EmprestimosPageComponent` compõe um `EmprestimoItemComponent` por empréstimo e encaminha cadastro, edição, avanço de parcela, remoção e limpeza para `EmprestimosFacade`. A facade aplica a validação e persiste o estado pela `EmprestimosStorageService` na chave `emprestimos:v1`; os cálculos ficam em `domain/emprestimo-calculos.ts`. O modelo guarda credor, valor contratado, valor da parcela, quantidade total, quantidade paga e dia de vencimento.
+
+Os campos de edição do item são exibidos somente após **Editar empréstimo**; cancelar restaura os valores persistidos. Marcar uma parcela paga incrementa `parcelasPagas` sem exceder `parcelas`. O saldo estimado é `parcelas restantes × valor da parcela`; o total estimado no fim é `parcelas × valor da parcela`, e os juros estimados são a diferença entre esse total e o valor contratado. A taxa mensal efetiva é estimada pela taxa implícita de uma série de parcelas mensais iguais, com a primeira ao fim do primeiro mês. Quando o total das parcelas é menor que o valor contratado, não há taxa mensal positiva estimável. Esses valores são estimativas e não modelam amortizações nem variação das parcelas.
+
+Os filtros de visualização e ordenação aparecem quando há pelo menos um empréstimo. A grade/lista e os critérios de ordenação são estado de interface; o estado financeiro dos empréstimos é independente e permanece no armazenamento. Os títulos reconhecidos usam `classeInstituicaoFinanceira` e a folha compartilhada `shared/styles/instituicao-financeira.css`, também utilizados pelos cartões.
 
 ### Importação e exportação CSV
 

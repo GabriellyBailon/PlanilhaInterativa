@@ -7,7 +7,7 @@ describe('Menu principal das ferramentas', () => {
     localStorage.removeItem('planilha-financeira:theme');
   });
 
-  it('exibe o botão Home e os dois atalhos das ferramentas', async () => {
+  it('exibe o botão Home e os atalhos das ferramentas', async () => {
     await TestBed.configureTestingModule({
       imports: [MenuPrincipalComponent],
       providers: [provideRouter([])],
@@ -27,6 +27,7 @@ describe('Menu principal das ferramentas', () => {
     expect(links).toEqual([
       { href: '/', texto: 'Planilha' },
       { href: '/cartoes', texto: 'Cartões' },
+      { href: '/emprestimos', texto: 'Empréstimos' },
     ]);
   });
 

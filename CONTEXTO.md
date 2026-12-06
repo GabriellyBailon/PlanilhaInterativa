@@ -9,7 +9,7 @@
 
 ## Visão geral
 
-Aplicação web **Planejador de Finanças** para registrar **entradas (ganhos)**, **economias** e **saídas (gastos)**, exibir saldo e um **gráfico de pizza** por categorias, e cadastrar **cartões de crédito**. Interface em português (pt-BR), valores em Real (R$). O menu com as ferramentas **Planilha** e **Cartões** fica na lateral em telas maiores e no topo em telas menores.
+Aplicação web **Planejador de Finanças** para registrar **entradas (ganhos)**, **economias** e **saídas (gastos)**, exibir saldo e um **gráfico de pizza** por categorias, e gerenciar **cartões de crédito** e **empréstimos**. Interface em português (pt-BR), valores em Real (R$). O menu com as ferramentas **Planilha**, **Cartões** e **Empréstimos** fica na lateral em telas maiores e no topo em telas menores.
 
 | Item | Valor |
 |------|--------|
@@ -17,7 +17,7 @@ Aplicação web **Planejador de Finanças** para registrar **entradas (ganhos)**
 | App Angular | `planilha-financeira/` |
 | Framework | Angular 19 (standalone components) |
 | Gráficos | Chart.js 4 (`chart.js/auto`) |
-| Persistência | `localStorage`: planilha em `planilha-financeira:v1`; cartões em `cartoes-credito:v1`; tema em `planilha-financeira:theme` |
+| Persistência | `localStorage`: planilha em `planilha-financeira:v1`; cartões em `cartoes-credito:v1`; empréstimos em `emprestimos:v1`; tema em `planilha-financeira:theme` |
 
 ---
 
@@ -70,7 +70,7 @@ PlanilhaInterativa/
 │   │   ├── app/
 │   │   │   ├── app.component.ts/html       ← shell + menu das ferramentas
 │   │   │   ├── app.config.ts
-│   │   │   ├── app.routes.ts               ← `/` planilha e `/cartoes`
+│   │   │   ├── app.routes.ts               ← `/` planilha, `/cartoes` e `/emprestimos`
 │   │   │   ├── features/planilha/
 │   │   │   │   ├── pages/                  ← composição da tela + estilos por área
 │   │   │   │   ├── components/             ← gráfico e seção reutilizável de categoria
@@ -81,7 +81,12 @@ PlanilhaInterativa/
 │   │   │   │   ├── components/             ← cartão individual (repetível)
 │   │   │   │   ├── domain/                 ← modelos e cálculos puros
 │   │   │   │   └── data-access/            ← localStorage e fachada
-│   │   │   └── shared/                     ← menu, diretiva monetária e pipes
+│   │   │   ├── features/emprestimos/
+│   │   │   │   ├── pages/                  ← cadastro, resumo, visualização e ordenação
+│   │   │   │   ├── components/             ← empréstimo individual (repetível)
+│   │   │   │   ├── domain/                 ← modelos, validações e cálculos
+│   │   │   │   └── data-access/            ← localStorage e fachada
+│   │   │   └── shared/                     ← menu, cores de instituições, diretiva monetária e pipes
 │   │   ├── main.ts
 │   │   └── styles.css
 │   ├── angular.json
@@ -166,7 +171,7 @@ O modelo e a persistência ainda mantêm `gastos`, mas a interface atual não ex
 
 ### Menu
 
-- Navegação entre **Planilha** (`/`) e **Cartões** (`/cartoes`), com o item ativo destacado. O menu fica na lateral em telas maiores e no topo em telas menores.
+- Navegação entre **Planilha** (`/`), **Cartões** (`/cartoes`) e **Empréstimos** (`/emprestimos`), com o item ativo destacado. O menu fica na lateral em telas maiores e no topo em telas menores.
 - Seletor de tema com **Claro**, **Escuro** e **Sistema**. O padrão sem preferência salva é Claro; Sistema acompanha `prefers-color-scheme` e mudanças na preferência do dispositivo. A escolha é persistida em `localStorage` na chave `planilha-financeira:theme`.
 
 ### Cartões de crédito
@@ -182,6 +187,15 @@ O modelo e a persistência ainda mantêm `gastos`, mas a interface atual não ex
 - O dia de vencimento recebe destaque quando é anterior ao dia atual do mês. O aviso indica somente que a data passou; a interface não registra o pagamento da fatura inteira.
 - Validações: nome obrigatório (até 80 caracteres), limite &gt; 0, vencimento inteiro de 1 a 31, fatura ≥ 0; compras exigem descrição, valor total &gt; 0, número inteiro de parcelas &gt; 0 e parcela atual inteira entre 1 e a quantidade total.
 - Persistência em `localStorage` (`cartoes-credito:v1`) com validação do JSON; dados inválidos são ignorados.
+
+### Empréstimos
+
+- Página `/emprestimos` para cadastro e acompanhamento de credor/instituição, valor contratado, valor da parcela, total e quantidade de parcelas pagas e dia de vencimento.
+- Validação: credor obrigatório de até 80 caracteres; valor contratado e valor da parcela maiores que zero; quantidade total de parcelas inteira e positiva; parcelas pagas inteiras entre zero e o total; vencimento inteiro de 1 a 31.
+- Exibe valor contratado, saldo restante estimado, total mensal das parcelas em aberto, total pago ao fim do contrato estimado, juros totais estimados e taxa mensal efetiva implícita. O cálculo da taxa assume parcelas mensais iguais, com a primeira ao fim do primeiro mês; se o total das parcelas ficar abaixo do valor contratado, a taxa positiva não é estimável. Juros futuros e amortizações não são modelados.
+- Os campos editáveis aparecem ao clicar **Editar empréstimo**; cancelar descarta os valores transitórios. **Marcar parcela paga** incrementa o contador sem ultrapassar o total. Remoção individual e limpeza geral pedem confirmação.
+- A partir de um empréstimo, controles permitem alternar entre grade e um registro por vez e ordenar por credor, saldo, maior parcela mensal em aberto ou valor contratado. O nome da instituição recebe as mesmas cores por banco reconhecido usadas nos cartões.
+- Persistência independente em `localStorage` (`emprestimos:v1`), validada por `EmprestimosStorageService`.
 
 ### Cabeçalho
 
@@ -239,8 +253,10 @@ O modelo e a persistência ainda mantêm `gastos`, mas a interface atual não ex
 | Arquivo | Responsabilidade |
 |---------|------------------|
 | `planilha-financeira/src/app/app.component.ts` | Shell standalone com menu e `RouterOutlet` |
-| `planilha-financeira/src/app/app.routes.ts` | Rotas lazy-loaded da planilha e dos cartões |
-| `planilha-financeira/src/app/shared/components/menu-principal/` | Navegação entre as duas ferramentas |
+| `planilha-financeira/src/app/app.routes.ts` | Rotas lazy-loaded da planilha, cartões e empréstimos |
+| `planilha-financeira/src/app/shared/components/menu-principal/` | Navegação entre as ferramentas |
+| `planilha-financeira/src/app/shared/utils/classe-instituicao-financeira.ts` | Identificação de bancos pelo nome, compartilhada entre cartões e empréstimos |
+| `planilha-financeira/src/app/shared/styles/instituicao-financeira.css` | Cores de título compartilhadas para bancos reconhecidos |
 | `planilha-financeira/src/app/shared/services/theme.service.ts` | Preferência de tema, persistência e sincronização com o tema do sistema |
 | `planilha-financeira/src/app/features/cartoes/pages/cartoes-page.component.ts` | Página de cadastro, resumo e coordenação dos cartões |
 | `planilha-financeira/src/app/features/cartoes/components/cartao-item/` | Cartão individual (dados, compras parceladas e ações) |
@@ -248,6 +264,11 @@ O modelo e a persistência ainda mantêm `gastos`, mas a interface atual não ex
 | `planilha-financeira/src/app/features/cartoes/domain/cartao-calculos.ts` | Validações e totais puros |
 | `planilha-financeira/src/app/features/cartoes/data-access/cartoes.facade.ts` | Estado, regras e persistência dos cartões |
 | `planilha-financeira/src/app/features/cartoes/data-access/cartoes-storage.service.ts` | Leitura/gravação e validação em `localStorage` |
+| `planilha-financeira/src/app/features/emprestimos/pages/emprestimos-page.component.ts` | Cadastro, resumo, filtros, ordenação e coordenação de ações |
+| `planilha-financeira/src/app/features/emprestimos/components/emprestimo-item/` | Resumo do empréstimo, campos de edição condicional e ações |
+| `planilha-financeira/src/app/features/emprestimos/domain/emprestimo-calculos.ts` | Validação, saldo, total pago e taxa mensal estimada |
+| `planilha-financeira/src/app/features/emprestimos/data-access/emprestimos.facade.ts` | Estado, ações e persistência dos empréstimos |
+| `planilha-financeira/src/app/features/emprestimos/data-access/emprestimos-storage.service.ts` | Leitura/gravação e validação do estado persistido |
 | `planilha-financeira/src/app/features/planilha/pages/planilha-page.component.ts` | Estado da tela, ações, edição e coordenação de persistência |
 | `planilha-financeira/src/app/features/planilha/pages/planilha-page.component.html` | Cabeçalho, resumo financeiro e composição dos componentes |
 | `planilha-financeira/src/app/features/planilha/pages/styles/` | Estilos da página divididos por área e responsividade |
@@ -289,6 +310,7 @@ Registre aqui cada feature ou ajuste relevante (mais recente no topo).
 
 | Data | Tipo | Descrição | Arquivos principais |
 |------|------|-----------|---------------------|
+| 2026-12-06 | Feature/Docs | Página de empréstimos com cadastro, parcelas, estimativas de total e juros, edição sob demanda, cores de instituição compartilhadas e controles de visualização/ordenação | `planilha-financeira/src/app/features/emprestimos/`, `planilha-financeira/src/app/shared/utils/`, `planilha-financeira/src/app/shared/styles/`, `planilha-financeira/src/app/app.routes.ts`, `planilha-financeira/README.md`, `planilha-financeira/docs/arquitetura.md`, `CONTEXTO.md` |
 | 2026-12-06 | Feature/Docs | Cadastro da parcela atual, indicação de parcela do mês paga, previsão de quitação e cálculo do saldo restante comprometido no limite | `src/app/features/cartoes/`, `planilha-financeira/README.md`, `planilha-financeira/docs/arquitetura.md`, `CONTEXTO.md` |
 | 2026-12-06 | Feature/Docs | Seletor de tema Claro/Escuro/Sistema com persistência e sincronização com o sistema; destaque acessível para dia de vencimento já passado, sem status de pagamento | `src/app/shared/services/theme.service.ts`, `src/app/shared/components/menu-principal/`, `src/styles.css`, `src/app/features/cartoes/components/cartao-item/`, `planilha-financeira/README.md`, `planilha-financeira/docs/arquitetura.md`, `CONTEXTO.md` |
 | 2026-12-06 | Feature/Docs | Melhorias na visualização de cartões: grade responsiva limitada a três por linha, seleção por nome, ordenação por nome/fatura/limite e cores de título por banco identificado | `src/app/features/cartoes/`, `planilha-financeira/README.md`, `planilha-financeira/docs/arquitetura.md`, `CONTEXTO.md` |

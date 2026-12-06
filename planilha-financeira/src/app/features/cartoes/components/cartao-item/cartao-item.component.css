@@ -22,54 +22,6 @@
   color: var(--color-economy);
 }
 
-.coluna h2.nome-cartao--nubank {
-  color: var(--color-card-brand-nubank);
-}
-
-.coluna h2.nome-cartao--itau {
-  color: var(--color-card-brand-itau);
-}
-
-.coluna h2.nome-cartao--inter {
-  color: var(--color-card-brand-inter);
-}
-
-.coluna h2.nome-cartao--vermelho {
-  color: var(--color-card-brand-red);
-}
-
-.coluna h2.nome-cartao--caixa {
-  color: var(--color-card-brand-caixa);
-}
-
-.coluna h2.nome-cartao--c6 {
-  color: var(--color-card-brand-c6);
-}
-
-.coluna h2.nome-cartao--neon {
-  color: var(--color-card-brand-neon);
-}
-
-.coluna h2.nome-cartao--cooperativa {
-  color: var(--color-card-brand-cooperative);
-}
-
-.coluna h2.nome-cartao--banco-do-brasil {
-  color: var(--color-card-brand-bb);
-}
-
-.coluna h2.nome-cartao--mercado-pago {
-  color: var(--color-card-brand-mercado-pago);
-}
-
-.coluna h2.nome-cartao--picpay {
-  color: var(--color-card-brand-picpay);
-}
-
-.coluna h2.nome-cartao--sofisa {
-  color: var(--color-card-brand-sofisa);
-}
-
 .coluna h3 {
   margin: 0.75rem 0 0.5rem;
   font-size: 1rem;

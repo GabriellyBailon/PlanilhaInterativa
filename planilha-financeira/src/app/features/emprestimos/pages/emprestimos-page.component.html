@@ -1,0 +1,209 @@
+<main class="app">
+  <header class="header">
+    <h1 class="titulo-pagina">{{ tituloPagina }}</h1>
+    <p class="descricao-pagina">
+      Cadastre seus empréstimos e acompanhe parcelas pagas, saldo estimado e vencimentos.
+    </p>
+    <div class="resumo-emprestimos" role="group" aria-label="Resumo dos empréstimos">
+      <p>Valor contratado: <strong>{{ valorContratadoTotal | brl }}</strong></p>
+      <p>Saldo estimado: <strong>{{ saldoDevedorTotal | brl }}</strong></p>
+      <p>Parcelas mensais em aberto: <strong>{{ parcelasMensaisTotal | brl }}</strong></p>
+    </div>
+    <button
+      type="button"
+      class="btn-limpar-tudo"
+      (click)="limparTudo()"
+      [disabled]="emprestimos.length === 0"
+    >
+      Limpar tudo
+    </button>
+  </header>
+
+  <dialog
+    *ngIf="erroPersistencia"
+    #modalAviso
+    class="modal"
+    role="alertdialog"
+    aria-labelledby="modal-aviso-titulo"
+    aria-describedby="modal-aviso-mensagem"
+    (close)="fecharAvisos()"
+  >
+    <h2 id="modal-aviso-titulo">Aviso</h2>
+    <p id="modal-aviso-mensagem" class="mensagem-erro">{{ erroPersistencia }}</p>
+    <button type="button" class="btn-fechar" (click)="fecharAvisos()" autofocus>Fechar</button>
+  </dialog>
+
+  <dialog
+    *ngIf="mensagemConfirmacao"
+    #modalConfirmacao
+    class="modal"
+    role="alertdialog"
+    aria-modal="true"
+    aria-labelledby="modal-confirmacao-titulo"
+    aria-describedby="modal-confirmacao-mensagem"
+    (close)="cancelarConfirmacao()"
+  >
+    <h2 id="modal-confirmacao-titulo">Confirmar ação</h2>
+    <p id="modal-confirmacao-mensagem">{{ mensagemConfirmacao }}</p>
+    <div class="acoes-confirmacao">
+      <button type="button" class="btn-cancelar" (click)="cancelarConfirmacao()" autofocus>
+        Cancelar
+      </button>
+      <button type="button" class="btn-confirmar" (click)="confirmarAcao()">Confirmar</button>
+    </div>
+  </dialog>
+
+  <section class="cadastro" aria-labelledby="cadastro-titulo">
+    <h2 id="cadastro-titulo">Cadastrar empréstimo</h2>
+    <form class="formulario-cadastro" (ngSubmit)="cadastrarEmprestimo()">
+      <div class="campo campo-credor">
+        <label for="credor-novo">Credor ou instituição</label>
+        <input
+          id="credor-novo"
+          type="text"
+          name="credorNovo"
+          [(ngModel)]="credorNovo"
+          [maxlength]="credorMaximo"
+          placeholder="Ex.: Banco ou financeira"
+          required
+        />
+      </div>
+      <div class="campo">
+        <label for="valor-contratado-novo">Valor contratado</label>
+        <input
+          id="valor-contratado-novo"
+          type="text"
+          name="valorContratadoNovo"
+          appBrlCurrency
+          [(ngModel)]="valorContratadoNovo"
+          placeholder="R$ 0,00"
+          inputmode="numeric"
+          required
+        />
+      </div>
+      <div class="campo">
+        <label for="valor-parcela-nova">Valor da parcela</label>
+        <input
+          id="valor-parcela-nova"
+          type="text"
+          name="valorParcelaNova"
+          appBrlCurrency
+          [(ngModel)]="valorParcelaNova"
+          placeholder="R$ 0,00"
+          inputmode="numeric"
+          required
+        />
+      </div>
+      <div class="campo">
+        <label for="parcelas-novas">Total de parcelas</label>
+        <input
+          id="parcelas-novas"
+          type="number"
+          name="parcelasNovas"
+          [(ngModel)]="parcelasNovas"
+          min="1"
+          step="1"
+          required
+        />
+      </div>
+      <div class="campo">
+        <label for="parcelas-pagas-novas">Parcelas já pagas</label>
+        <input
+          id="parcelas-pagas-novas"
+          type="number"
+          name="parcelasPagasNovas"
+          [(ngModel)]="parcelasPagasNovas"
+          min="0"
+          [max]="parcelasNovas"
+          step="1"
+          required
+        />
+      </div>
+      <div class="campo">
+        <label for="vencimento-novo">Dia de vencimento</label>
+        <input
+          id="vencimento-novo"
+          type="number"
+          name="diaVencimentoNovo"
+          [(ngModel)]="diaVencimentoNovo"
+          min="1"
+          max="31"
+          step="1"
+          required
+        />
+      </div>
+      <button type="submit" [disabled]="!podeCadastrar">Adicionar empréstimo</button>
+    </form>
+  </section>
+
+  <p class="vazio" *ngIf="emprestimos.length === 0">
+    Nenhum empréstimo cadastrado ainda. Comece pelo formulário acima.
+  </p>
+
+  <div
+    *ngIf="emprestimos.length > 0"
+    class="barra-controles"
+    role="group"
+    aria-label="Filtros e visualização dos empréstimos"
+  >
+    <div class="controles-visualizacao" role="group" aria-label="Modo de visualização">
+      <span>Visualizar:</span>
+      <button
+        type="button"
+        [class.ativo]="modoVisualizacao === 'grade'"
+        [attr.aria-pressed]="modoVisualizacao === 'grade'"
+        (click)="modoVisualizacao = 'grade'"
+      >
+        Grade
+      </button>
+      <button
+        type="button"
+        [class.ativo]="modoVisualizacao === 'lista'"
+        [attr.aria-pressed]="modoVisualizacao === 'lista'"
+        (click)="modoVisualizacao = 'lista'"
+      >
+        Um por vez
+      </button>
+    </div>
+    <label class="controle-ordenacao" for="ordenacao-emprestimos">
+      Ordenar por
+      <select id="ordenacao-emprestimos" name="ordenacao" [(ngModel)]="ordenacao">
+        <option value="credor">Credor (A–Z)</option>
+        <option value="saldo">Maior saldo</option>
+        <option value="parcela">Maior parcela mensal</option>
+        <option value="contratado">Maior valor contratado</option>
+      </select>
+    </label>
+  </div>
+
+  <nav
+    *ngIf="emprestimos.length > 1 && modoVisualizacao === 'lista'"
+    class="lista-navegacao"
+    aria-label="Selecionar empréstimo"
+  >
+    <button
+      *ngFor="let emprestimo of emprestimosOrdenados; trackBy: trackByEmprestimo"
+      type="button"
+      [class.ativo]="emprestimo.id === emprestimosVisiveis[0].id"
+      [attr.aria-pressed]="emprestimo.id === emprestimosVisiveis[0].id"
+      (click)="selecionarEmprestimo(emprestimo.id)"
+    >
+      {{ emprestimo.credor }}
+    </button>
+  </nav>
+
+  <section
+    class="lista-emprestimos"
+    [class.grade]="modoVisualizacao === 'grade'"
+    [class.selecionado]="modoVisualizacao === 'lista'"
+    aria-label="Empréstimos cadastrados"
+  >
+    <app-emprestimo-item
+      *ngFor="let emprestimo of emprestimosVisiveis; trackBy: trackByEmprestimo"
+      [emprestimo]="emprestimo"
+      (atualizar)="atualizarEmprestimo(emprestimo.id, $event)"
+      (remover)="removerEmprestimo(emprestimo)"
+      (pagarParcela)="pagarParcela(emprestimo)"
+    ></app-emprestimo-item>
+  </section>
+</main>

@@ -11,6 +11,7 @@ import { NgFor, NgIf } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { BrlCurrencyDirective } from '../../../../shared/directives/brl-currency.directive';
 import { BrlPipe } from '../../../../shared/pipes/brl.pipe';
+import { classeInstituicaoFinanceira } from '../../../../shared/utils/classe-instituicao-financeira';
 import {
   cartaoCadastroValido,
   compraCartaoValida,
@@ -30,7 +31,11 @@ import {
   selector: 'app-cartao-item',
   imports: [FormsModule, NgIf, NgFor, BrlCurrencyDirective, BrlPipe],
   templateUrl: './cartao-item.component.html',
-  styleUrls: ['./cartao-item.component.css', './cartao-item.responsive.css'],
+  styleUrls: [
+    './cartao-item.component.css',
+    './cartao-item.responsive.css',
+    '../../../../shared/styles/instituicao-financeira.css',
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CartaoItemComponent implements OnChanges {
@@ -62,48 +67,7 @@ export class CartaoItemComponent implements OnChanges {
   }
 
   get classeNomeCartao(): string {
-    const nomeNormalizado = this.cartao.nome
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .toLowerCase();
-
-    if (nomeNormalizado.includes('nubank') || /(?:^|\W)nu(?:\W|$)/.test(nomeNormalizado)) {
-      return 'nome-cartao--nubank';
-    }
-    if (nomeNormalizado.includes('itau')) {
-      return 'nome-cartao--itau';
-    }
-    if (/(?:^|\W)inter(?:\W|$)/.test(nomeNormalizado)) {
-      return 'nome-cartao--inter';
-    }
-    if (nomeNormalizado.includes('santander') || nomeNormalizado.includes('bradesco')) {
-      return 'nome-cartao--vermelho';
-    }
-    if (/(?:^|\W)caixa(?:\W|$)/.test(nomeNormalizado)) {
-      return 'nome-cartao--caixa';
-    }
-    if (/(?:^|\W)c6(?:\W|$)/.test(nomeNormalizado)) {
-      return 'nome-cartao--c6';
-    }
-    if (nomeNormalizado.includes('neon')) {
-      return 'nome-cartao--neon';
-    }
-    if (nomeNormalizado.includes('sicoob') || nomeNormalizado.includes('sicredi')) {
-      return 'nome-cartao--cooperativa';
-    }
-    if (nomeNormalizado.includes('banco do brasil') || nomeNormalizado.includes('ourocard')) {
-      return 'nome-cartao--banco-do-brasil';
-    }
-    if (nomeNormalizado.includes('mercado pago') || nomeNormalizado.includes('mercadopago')) {
-      return 'nome-cartao--mercado-pago';
-    }
-    if (nomeNormalizado.includes('picpay')) {
-      return 'nome-cartao--picpay';
-    }
-    if (nomeNormalizado.includes('sofisa')) {
-      return 'nome-cartao--sofisa';
-    }
-    return '';
+    return classeInstituicaoFinanceira(this.cartao.nome);
   }
 
   ngOnChanges(changes: SimpleChanges): void {

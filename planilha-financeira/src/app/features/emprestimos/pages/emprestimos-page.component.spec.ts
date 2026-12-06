@@ -1,0 +1,117 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { EmprestimosPageComponent } from './emprestimos-page.component';
+import { EMPRESTIMOS_STORAGE_KEY } from '../data-access/emprestimos-storage.service';
+
+describe('Página de empréstimos', () => {
+  let fixture: ComponentFixture<EmprestimosPageComponent>;
+  let pagina: EmprestimosPageComponent;
+
+  beforeEach(async () => {
+    localStorage.removeItem(EMPRESTIMOS_STORAGE_KEY);
+    await TestBed.configureTestingModule({
+      imports: [EmprestimosPageComponent],
+    }).compileComponents();
+    fixture = TestBed.createComponent(EmprestimosPageComponent);
+    pagina = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    localStorage.removeItem(EMPRESTIMOS_STORAGE_KEY);
+  });
+
+  it('valida o cadastro e adiciona o empréstimo ao resumo', () => {
+    expect(pagina.podeCadastrar).toBeFalse();
+
+    pagina.credorNovo = 'Banco';
+    pagina.valorContratadoNovo = 1200;
+    pagina.valorParcelaNova = 120;
+    pagina.parcelasNovas = 10;
+    pagina.parcelasPagasNovas = 2;
+    pagina.diaVencimentoNovo = 15;
+    fixture.detectChanges();
+
+    expect(pagina.podeCadastrar).toBeTrue();
+    pagina.cadastrarEmprestimo();
+    fixture.detectChanges();
+
+    expect(pagina.emprestimos.length).toBe(1);
+    expect(pagina.saldoDevedorTotal).toBe(960);
+    expect(fixture.nativeElement.textContent).toContain('Banco');
+    expect(JSON.parse(localStorage.getItem(EMPRESTIMOS_STORAGE_KEY) ?? '{}').emprestimos.length)
+      .toBe(1);
+  });
+
+  it('só exibe os campos de edição após selecionar editar registro', () => {
+    pagina.emprestimos = [
+      {
+        id: 1,
+        credor: 'Itaú',
+        valorContratado: 1200,
+        valorParcela: 120,
+        parcelas: 10,
+        parcelasPagas: 2,
+        diaVencimento: 15,
+      },
+    ];
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.barra-controles')).toBeTruthy();
+    expect(
+      fixture.nativeElement.querySelectorAll('#ordenacao-emprestimos option').length,
+    ).toBe(4);
+
+    const item = fixture.nativeElement.querySelector('app-emprestimo-item') as HTMLElement;
+    expect(item.querySelector('.formulario-emprestimo')).toBeNull();
+    expect(item.querySelector('h2')?.classList.contains('nome-cartao--itau')).toBeTrue();
+    expect(item.querySelector('.editar-registro')?.textContent?.trim()).toBe('Editar empréstimo');
+
+    (item.querySelector('.editar-registro') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(item.querySelector('.formulario-emprestimo')).toBeTruthy();
+
+    (item.querySelector('.editar-registro') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(item.querySelector('.formulario-emprestimo')).toBeNull();
+  });
+
+  it('ordena por credor, saldo, parcela mensal e valor contratado', () => {
+    pagina.emprestimos = [
+      {
+        id: 1,
+        credor: 'Zeta',
+        valorContratado: 2000,
+        valorParcela: 100,
+        parcelas: 10,
+        parcelasPagas: 2,
+        diaVencimento: 10,
+      },
+      {
+        id: 2,
+        credor: 'Agora',
+        valorContratado: 3000,
+        valorParcela: 200,
+        parcelas: 10,
+        parcelasPagas: 5,
+        diaVencimento: 10,
+      },
+      {
+        id: 3,
+        credor: 'Beta',
+        valorContratado: 1500,
+        valorParcela: 300,
+        parcelas: 2,
+        parcelasPagas: 1,
+        diaVencimento: 10,
+      },
+    ];
+
+    expect(pagina.emprestimosOrdenados.map(({ id }) => id)).toEqual([2, 3, 1]);
+    pagina.ordenacao = 'saldo';
+    expect(pagina.emprestimosOrdenados.map(({ id }) => id)).toEqual([2, 1, 3]);
+    pagina.ordenacao = 'parcela';
+    expect(pagina.emprestimosOrdenados.map(({ id }) => id)).toEqual([3, 2, 1]);
+    pagina.ordenacao = 'contratado';
+    expect(pagina.emprestimosOrdenados.map(({ id }) => id)).toEqual([2, 1, 3]);
+  });
+});

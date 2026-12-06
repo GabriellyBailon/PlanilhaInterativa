@@ -1,0 +1,167 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.cartao-emprestimo {
+  height: 100%;
+  padding: 1.25rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-top: 3px solid var(--color-primary);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.cabecalho-emprestimo {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.cabecalho-emprestimo h2 {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 1.2rem;
+}
+
+.remover {
+  flex: 0 0 auto;
+  border: 0;
+  background: transparent;
+  color: var(--color-danger);
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+.resumo-emprestimo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+
+.resumo-emprestimo div {
+  min-width: 0;
+  padding: 0.75rem;
+  background: var(--color-surface-muted);
+  border-radius: var(--radius-control);
+}
+
+.resumo-emprestimo dt {
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+}
+
+.resumo-emprestimo dd {
+  margin: 0.25rem 0 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.progresso-parcelas {
+  margin: 0 0 1rem;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.progresso-parcelas.quitado {
+  color: var(--color-success);
+  font-weight: 700;
+}
+
+.acoes-principais {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.acoes-principais button {
+  flex: 1 1 10rem;
+  min-height: 2.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  border-radius: var(--radius-control);
+  color: var(--color-primary-contrast);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.acoes-principais .editar-registro,
+.acoes-emprestimo .salvar {
+  background: var(--color-primary);
+}
+
+.acoes-principais .pagar {
+  background: var(--color-success);
+}
+
+.acoes-principais button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.formulario-emprestimo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 0.75rem;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.campo-amplo,
+.acoes-emprestimo {
+  grid-column: 1 / -1;
+}
+
+.campo label {
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+}
+
+.campo input {
+  width: 100%;
+  min-width: 0;
+  padding: 0.5rem 0.625rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.acoes-emprestimo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.acoes-emprestimo button {
+  flex: 1 1 10rem;
+  min-height: 2.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  border-radius: var(--radius-control);
+  color: var(--color-primary-contrast);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.acoes-emprestimo button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+  .cartao-emprestimo {
+    padding: 1rem;
+  }
+}

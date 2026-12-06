@@ -1,0 +1,152 @@
+<article class="cartao-emprestimo" [attr.aria-labelledby]="'emprestimo-titulo-' + emprestimo.id">
+  <header class="cabecalho-emprestimo">
+    <h2 [id]="'emprestimo-titulo-' + emprestimo.id" [class]="classeNomeBanco">
+      {{ emprestimo.credor }}
+    </h2>
+    <button
+      type="button"
+      class="remover"
+      (click)="remover.emit()"
+      [attr.aria-label]="'Remover empréstimo de ' + emprestimo.credor"
+    >
+      ×
+    </button>
+  </header>
+
+  <dl class="resumo-emprestimo">
+    <div>
+      <dt>Valor contratado</dt>
+      <dd>{{ emprestimo.valorContratado | brl }}</dd>
+    </div>
+    <div>
+      <dt>Saldo estimado</dt>
+      <dd>{{ saldoDevedor | brl }}</dd>
+    </div>
+    <div>
+      <dt>Total pago ao final (estimado)</dt>
+      <dd>{{ totalPagoEstimado | brl }}</dd>
+    </div>
+    <div>
+      <dt>Juros totais estimados</dt>
+      <dd>{{ jurosEstimados | brl }}</dd>
+    </div>
+    <div>
+      <dt>Taxa mensal efetiva estimada</dt>
+      <dd *ngIf="taxaMensalEstimada !== null">
+        {{ taxaMensalEstimada | percent: '1.2-2' }} ao mês
+      </dd>
+      <dd *ngIf="taxaMensalEstimada === null">Não estimável com estes valores</dd>
+    </div>
+    <div>
+      <dt>Parcelas</dt>
+      <dd>{{ emprestimo.parcelasPagas }}/{{ emprestimo.parcelas }} pagas</dd>
+    </div>
+    <div>
+      <dt>Vencimento</dt>
+      <dd>Dia {{ emprestimo.diaVencimento }}</dd>
+    </div>
+  </dl>
+
+  <p class="progresso-parcelas" *ngIf="restantes > 0">
+    {{ restantes }} parcela(s) restante(s) de {{ emprestimo.valorParcela | brl }} por mês
+  </p>
+  <p class="progresso-parcelas quitado" *ngIf="restantes === 0">Empréstimo quitado</p>
+
+  <div class="acoes-principais">
+    <button
+      type="button"
+      class="editar-registro"
+      [attr.aria-expanded]="editando"
+      (click)="alternarEdicao()"
+    >
+      {{ editando ? 'Cancelar edição' : 'Editar empréstimo' }}
+    </button>
+    <button
+      type="button"
+      class="pagar"
+      (click)="pagarParcela.emit()"
+      [disabled]="editando || restantes === 0"
+    >
+      Marcar parcela paga
+    </button>
+  </div>
+
+  <form *ngIf="editando" class="formulario-emprestimo" (ngSubmit)="salvar()">
+    <div class="campo campo-amplo">
+      <label [for]="'credor-' + emprestimo.id">Credor ou instituição</label>
+      <input
+        [id]="'credor-' + emprestimo.id"
+        type="text"
+        name="credor"
+        [(ngModel)]="credor"
+        [maxlength]="credorMaximo"
+        required
+      />
+    </div>
+    <div class="campo">
+      <label [for]="'contratado-' + emprestimo.id">Valor contratado</label>
+      <input
+        [id]="'contratado-' + emprestimo.id"
+        type="text"
+        name="valorContratado"
+        appBrlCurrency
+        [(ngModel)]="valorContratado"
+        inputmode="numeric"
+        required
+      />
+    </div>
+    <div class="campo">
+      <label [for]="'parcela-' + emprestimo.id">Valor da parcela</label>
+      <input
+        [id]="'parcela-' + emprestimo.id"
+        type="text"
+        name="valorParcela"
+        appBrlCurrency
+        [(ngModel)]="valorParcela"
+        inputmode="numeric"
+        required
+      />
+    </div>
+    <div class="campo">
+      <label [for]="'parcelas-' + emprestimo.id">Total de parcelas</label>
+      <input
+        [id]="'parcelas-' + emprestimo.id"
+        type="number"
+        name="parcelas"
+        [(ngModel)]="parcelas"
+        min="1"
+        step="1"
+        required
+      />
+    </div>
+    <div class="campo">
+      <label [for]="'pagas-' + emprestimo.id">Parcelas pagas</label>
+      <input
+        [id]="'pagas-' + emprestimo.id"
+        type="number"
+        name="parcelasPagas"
+        [(ngModel)]="parcelasPagas"
+        min="0"
+        [max]="parcelas"
+        step="1"
+        required
+      />
+    </div>
+    <div class="campo">
+      <label [for]="'vencimento-' + emprestimo.id">Dia de vencimento</label>
+      <input
+        [id]="'vencimento-' + emprestimo.id"
+        type="number"
+        name="diaVencimento"
+        [(ngModel)]="diaVencimento"
+        min="1"
+        max="31"
+        step="1"
+        required
+      />
+    </div>
+    <div class="acoes-emprestimo">
+      <button type="submit" class="salvar" [disabled]="!podeSalvar">Salvar alterações</button>
+    </div>
+  </form>
+</article>

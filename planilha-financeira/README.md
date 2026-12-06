@@ -1,8 +1,8 @@
 # Planejador de Finanças
 
-Aplicação Angular para controle de entradas (ganhos), economias e saídas (gastos), com formatação em Real brasileiro, saldo e gráfico de pizza por categoria. Também inclui o cadastro de cartões de crédito.
+Aplicação Angular para controle de entradas (ganhos), economias e saídas (gastos), com formatação em Real brasileiro, saldo e gráfico de pizza por categoria. Também inclui o gerenciamento de cartões de crédito e empréstimos.
 
-O menu alterna entre **Planilha** e **Cartões** e permite escolher o tema da interface: fica na lateral em telas maiores e no topo em telas menores.
+O menu alterna entre **Planilha**, **Cartões** e **Empréstimos** e permite escolher o tema da interface: fica na lateral em telas maiores e no topo em telas menores.
 
 ### Tema da interface
 
@@ -49,6 +49,18 @@ O nome da planilha aceita até **80 caracteres**. Para exportar, informe um nome
 - Compras podem ser removidas com confirmação. Os dados do cartão podem ser atualizados; cartões podem ser excluídos e todos os cartões podem ser apagados, sempre com confirmação
 - A tela atual não oferece cadastro ou gerenciamento de gastos individuais
 - Os cartões são salvos no navegador em uma chave separada da planilha (`cartoes-credito:v1`)
+
+### Empréstimos
+
+- Página em `/emprestimos` para cadastrar e acompanhar empréstimos
+- Cada empréstimo guarda **credor/instituição**, **valor contratado**, **valor da parcela**, **quantidade de parcelas**, **parcelas pagas** e **dia de vencimento** (1 a 31)
+- O credor é obrigatório e aceita até 80 caracteres; valor contratado e parcela devem ser maiores que zero, a quantidade de parcelas deve ser um inteiro positivo, parcelas pagas deve ficar entre zero e o total e o vencimento deve ser um inteiro entre 1 e 31
+- O resumo mostra o valor contratado, o saldo estimado das parcelas restantes e o total mensal das parcelas em aberto. Cada empréstimo também mostra o total previsto ao final (valor da parcela × número total de parcelas), a diferença estimada em relação ao valor contratado e a taxa mensal efetiva implícita nas parcelas. A taxa não é estimada quando o total das parcelas é menor que o valor contratado
+- O saldo é estimado multiplicando as parcelas restantes pelo valor mensal informado; juros futuros ou amortizações não são calculados separadamente. A taxa mensal é uma estimativa matemática baseada no valor contratado, no valor fixo da parcela e no número de parcelas, assumindo parcelas mensais iguais e a primeira no fim do primeiro mês
+- O título do empréstimo usa a mesma identificação por nome e paleta de bancos reconhecidos descritas na seção de cartões; a identificação ignora caixa e acentos e nomes não reconhecidos mantêm a cor padrão
+- Os controles de visualização e ordenação aparecem quando há pelo menos um empréstimo. É possível alternar entre grade e um empréstimo por vez e ordenar por credor (A–Z), maior saldo, maior parcela mensal em aberto ou maior valor contratado
+- Os campos de edição aparecem ao selecionar **Editar empréstimo**; a edição pode ser cancelada sem salvar. **Marcar parcela paga** avança o contador até o total de parcelas. Empréstimos podem ser removidos e todos os registros podem ser apagados, com confirmação nas exclusões
+- Os empréstimos são salvos no navegador em uma chave separada dos cartões e da planilha (`emprestimos:v1`)
 
 ## Como usar a importação/exportação CSV
 

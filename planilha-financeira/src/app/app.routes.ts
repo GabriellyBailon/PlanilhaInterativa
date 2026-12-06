@@ -15,5 +15,12 @@ export const routes: Routes = [
         (module) => module.CartoesPageComponent,
       ),
   },
+  {
+    path: 'emprestimos',
+    loadComponent: () =>
+      import('./features/emprestimos/pages/emprestimos-page.component').then(
+        (module) => module.EmprestimosPageComponent,
+      ),
+  },
   { path: '**', redirectTo: '' },
 ];
