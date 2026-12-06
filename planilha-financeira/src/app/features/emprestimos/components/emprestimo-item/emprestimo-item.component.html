@@ -15,7 +15,15 @@
 
   <dl class="resumo-emprestimo">
     <div>
-      <dt>Valor contratado</dt>
+      <dt>Valor inicial</dt>
+      <dd>{{ valorInicialEmprestimo | brl }}</dd>
+    </div>
+    <div>
+      <dt>IOF estimado</dt>
+      <dd>{{ iofEmprestimo | brl }}</dd>
+    </div>
+    <div>
+      <dt>Valor contratado com IOF</dt>
       <dd>{{ emprestimo.valorContratado | brl }}</dd>
     </div>
     <div>
@@ -79,6 +87,18 @@
   >
     Visualizar parcelas
   </button>
+  <button
+    type="button"
+    class="alternar-cronograma"
+    [disabled]="!podeSimularAdiantamento"
+    (click)="abrirSimulacao()"
+  >
+    Simular adiantamento
+  </button>
+  <p class="nota-cronograma" *ngIf="taxaMensalEstimada === null">
+    Não é possível simular o adiantamento porque a taxa mensal de juros não pôde ser estimada
+    para este empréstimo.
+  </p>
 
   <dialog
     *ngIf="cronogramaVisivel"
@@ -133,6 +153,91 @@
     </section>
   </dialog>
 
+  <dialog
+    *ngIf="simulacaoVisivel"
+    #simulacaoDialog
+    class="cronograma-dialog simulacao-dialog"
+    [attr.aria-labelledby]="'simulacao-titulo-' + emprestimo.id"
+    (close)="fecharSimulacao()"
+  >
+    <section class="cronograma simulacao" aria-label="Simulação de adiantamento">
+      <header class="cabecalho-cronograma">
+        <div>
+          <h3 [id]="'simulacao-titulo-' + emprestimo.id">Simular adiantamento de parcelas</h3>
+          <p class="nota-cronograma aviso-simulacao" role="note">
+            Esta é apenas uma simulação estimada e não representa uma proposta de quitação. O
+            valor real deve ser confirmado com a instituição financeira.
+          </p>
+        </div>
+        <button
+          type="button"
+          class="fechar-cronograma"
+          aria-label="Fechar simulação de adiantamento"
+          (click)="simulacaoDialog.close()"
+        >
+          ×
+        </button>
+      </header>
+
+      <div class="controles-simulacao">
+        <div class="campo">
+          <label [for]="'posicao-adiantamento-' + emprestimo.id">Parcelas a antecipar</label>
+          <select
+            [id]="'posicao-adiantamento-' + emprestimo.id"
+            name="posicaoParcelasAdiantadas"
+            [(ngModel)]="posicaoParcelasAdiantadas"
+          >
+            <option value="proximas">Próximas parcelas a vencer</option>
+            <option value="ultimas">Últimas parcelas (reduzir prazo)</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label [for]="'quantidade-adiantamento-' + emprestimo.id">Quantidade de parcelas</label>
+          <input
+            [id]="'quantidade-adiantamento-' + emprestimo.id"
+            type="number"
+            name="quantidadeParcelasAdiantadas"
+            [(ngModel)]="quantidadeParcelasAdiantadas"
+            min="1"
+            [max]="restantes"
+            step="1"
+            required
+          />
+        </div>
+      </div>
+      <p class="nota-cronograma">
+        Na parcela do mês atual ainda não paga, o desconto considera os dias até o vencimento.
+        Se o vencimento já passou, essa parcela não recebe desconto.
+      </p>
+
+      <ng-container *ngIf="simulacaoAdiantamento as simulacao; else quantidadeInvalida">
+        <dl class="resumo-simulacao">
+          <div>
+            <dt>Valor estimado para antecipar agora</dt>
+            <dd>{{ simulacao.valorParaAntecipar | brl }}</dd>
+          </div>
+          <div>
+            <dt>Parcelas restantes depois da antecipação</dt>
+            <dd>{{ simulacao.parcelasRestantes }}</dd>
+          </div>
+          <div>
+            <dt>Total estimado após antecipação</dt>
+            <dd>{{ simulacao.novoTotalEstimado | brl }}</dd>
+          </div>
+          <div>
+            <dt>Economia estimada</dt>
+            <dd>{{ simulacao.economiaEstimada | brl }}</dd>
+          </div>
+        </dl>
+      </ng-container>
+      <ng-template #quantidadeInvalida>
+        <p class="nota-cronograma" role="alert">
+          Informe uma quantidade inteira entre 1 e {{ restantes }} parcelas.
+        </p>
+      </ng-template>
+    </section>
+  </dialog>
+
   <form *ngIf="editando" class="formulario-emprestimo" (ngSubmit)="salvar()">
     <div class="campo campo-amplo">
       <label [for]="'credor-' + emprestimo.id">Credor ou instituição</label>
@@ -146,16 +251,24 @@
       />
     </div>
     <div class="campo">
-      <label [for]="'contratado-' + emprestimo.id">Valor contratado</label>
+      <label [for]="'inicial-' + emprestimo.id">Valor inicial do empréstimo</label>
       <input
-        [id]="'contratado-' + emprestimo.id"
+        [id]="'inicial-' + emprestimo.id"
         type="text"
-        name="valorContratado"
+        name="valorInicial"
         appBrlCurrency
-        [(ngModel)]="valorContratado"
+        [(ngModel)]="valorInicial"
         inputmode="numeric"
         required
       />
+    </div>
+    <div class="previsao-iof campo-amplo" *ngIf="iofEditado !== null">
+      <p>IOF estimado: <strong>{{ iofEditado | brl }}</strong></p>
+      <p>Valor contratado com IOF: <strong>{{ valorContratadoEditado | brl }}</strong></p>
+      <small>
+        Estimativa simplificada para pessoa física: 0,38% + 0,0082% ao dia, considerando
+        30 dias por parcela e limite de 365 dias.
+      </small>
     </div>
     <div class="campo">
       <label [for]="'parcela-' + emprestimo.id">Valor da parcela</label>

@@ -1,11 +1,20 @@
 import {
+  calcularIof,
   cronogramaParcelasEmprestimo,
   jurosTotaisEstimados,
+  simularAdiantamentoParcelas,
   taxaJurosMensalEstimada,
   valorTotalPagoEstimado,
 } from './emprestimo-calculos';
 
 describe('Cálculos de empréstimos', () => {
+  it('estima o IOF simplificado sobre o valor inicial e limita a alíquota diária a 365 dias', () => {
+    expect(calcularIof(1000, 10)).toBe(28.4);
+    expect(calcularIof(1000, 24)).toBe(33.73);
+    expect(calcularIof(0, 10)).toBeNull();
+    expect(calcularIof(1000, 0)).toBeNull();
+  });
+
   it('estima o valor total pago e os juros totais usando todas as parcelas', () => {
     const emprestimo = {
       valorContratado: 1000,
@@ -44,6 +53,82 @@ describe('Cálculos de empréstimos', () => {
         parcelas: 10,
       }),
     ).toBeNull();
+  });
+
+  it('simula a antecipação das próximas ou das últimas parcelas restantes', () => {
+    const emprestimo = {
+      id: 1,
+      credor: 'Banco',
+      valorContratado: 1000,
+      valorParcela: 120,
+      parcelas: 10,
+      parcelasPagas: 2,
+      diaVencimento: 15,
+    };
+
+    const proximas = simularAdiantamentoParcelas(emprestimo, 2, 'proximas');
+    const ultimas = simularAdiantamentoParcelas(emprestimo, 2, 'ultimas');
+
+    expect(proximas?.parcelasRestantes).toBe(6);
+    expect(proximas?.valorParaAntecipar).toBeGreaterThan(0);
+    expect(proximas?.economiaEstimada).toBeGreaterThan(0);
+    expect(ultimas?.parcelasRestantes).toBe(6);
+    expect(ultimas?.valorParaAntecipar).toBeLessThan(proximas?.valorParaAntecipar ?? 0);
+    expect(ultimas?.economiaEstimada).toBeGreaterThan(proximas?.economiaEstimada ?? 0);
+  });
+
+  it('permite taxa zero e bloqueia simulação quando não é possível estimar juros', () => {
+    const semJuros = {
+      id: 1,
+      credor: 'Banco',
+      valorContratado: 1000,
+      valorParcela: 100,
+      parcelas: 10,
+      parcelasPagas: 2,
+      diaVencimento: 15,
+    };
+    const taxaNaoEstimavel = { ...semJuros, valorContratado: 1100 };
+
+    expect(simularAdiantamentoParcelas(semJuros, 2, 'ultimas')).toEqual({
+      parcelasAdiantadas: 2,
+      parcelasRestantes: 6,
+      valorParaAntecipar: 200,
+      novoTotalEstimado: 800,
+      economiaEstimada: 0,
+    });
+    expect(simularAdiantamentoParcelas(taxaNaoEstimavel, 2, 'ultimas')).toBeNull();
+    expect(simularAdiantamentoParcelas(semJuros, 0, 'ultimas')).toBeNull();
+    expect(simularAdiantamentoParcelas(semJuros, 9, 'ultimas')).toBeNull();
+  });
+
+  it('proporciona o desconto da parcela atual até o vencimento e não desconta após ele', () => {
+    const emprestimo = {
+      id: 1,
+      credor: 'Banco',
+      valorContratado: 1000,
+      valorParcela: 120,
+      parcelas: 10,
+      parcelasPagas: 2,
+      diaVencimento: 25,
+    };
+    const referencia = new Date(2026, 0, 15);
+    const taxa = taxaJurosMensalEstimada(emprestimo);
+    const prazoProporcional = 10 / 31;
+    const valorEsperado = Math.round(
+      (emprestimo.valorParcela / Math.pow(1 + (taxa ?? 0), prazoProporcional)) * 100,
+    ) / 100;
+
+    expect(
+      simularAdiantamentoParcelas(emprestimo, 1, 'proximas', referencia)?.valorParaAntecipar,
+    ).toBe(valorEsperado);
+    expect(
+      simularAdiantamentoParcelas(
+        { ...emprestimo, diaVencimento: 14 },
+        1,
+        'proximas',
+        referencia,
+      )?.valorParaAntecipar,
+    ).toBe(120);
   });
 
   it('projeta todas as parcelas com meses estimados e saldo após cada pagamento', () => {

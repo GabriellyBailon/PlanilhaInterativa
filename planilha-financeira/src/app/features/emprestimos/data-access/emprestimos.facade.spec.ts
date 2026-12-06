@@ -20,7 +20,7 @@ describe('Fachada de empréstimos', () => {
     expect(
       fachada.cadastrarEmprestimo({
         credor: ' Banco A ',
-        valorContratado: 1000,
+        valorInicial: 1000,
         valorParcela: 100,
         parcelas: 10,
         parcelasPagas: 2,
@@ -30,7 +30,7 @@ describe('Fachada de empréstimos', () => {
     expect(
       fachada.cadastrarEmprestimo({
         credor: 'Financeira B',
-        valorContratado: 600,
+        valorInicial: 600,
         valorParcela: 100,
         parcelas: 6,
         parcelasPagas: 6,
@@ -39,7 +39,7 @@ describe('Fachada de empréstimos', () => {
     ).toBeTrue();
     expect(fachada.cadastrarEmprestimo({
       credor: 'Inválido',
-      valorContratado: 100,
+      valorInicial: 100,
       valorParcela: 20,
       parcelas: 3,
       parcelasPagas: 4,
@@ -47,7 +47,10 @@ describe('Fachada de empréstimos', () => {
     })).toBeFalse();
 
     expect(fachada.emprestimos[0].credor).toBe('Banco A');
-    expect(fachada.valorContratadoTotal).toBe(1600);
+    expect(fachada.emprestimos[0].valorInicial).toBe(1000);
+    expect(fachada.emprestimos[0].iof).toBe(28.4);
+    expect(fachada.emprestimos[0].valorContratado).toBe(1028.4);
+    expect(fachada.valorContratadoTotal).toBe(1639.54);
     expect(fachada.saldoDevedorTotal).toBe(800);
     expect(fachada.parcelasMensaisTotal).toBe(100);
   });
@@ -56,7 +59,7 @@ describe('Fachada de empréstimos', () => {
     spyOn(armazenamento, 'salvar').and.returnValue(true);
     fachada.cadastrarEmprestimo({
       credor: 'Banco',
-      valorContratado: 300,
+      valorInicial: 300,
       valorParcela: 100,
       parcelas: 3,
       parcelasPagas: 1,
@@ -72,13 +75,15 @@ describe('Fachada de empréstimos', () => {
     expect(
       fachada.atualizarEmprestimo(1, {
         credor: 'Banco atualizado',
-        valorContratado: 300,
+        valorInicial: 500,
         valorParcela: 100,
-        parcelas: 3,
+        parcelas: 2,
         parcelasPagas: 0,
         diaVencimento: 12,
       }),
     ).toBeTrue();
+    expect(fachada.emprestimos[0].iof).toBe(4.36);
+    expect(fachada.emprestimos[0].valorContratado).toBe(504.36);
     fachada.removerEmprestimo(1);
     expect(fachada.emprestimos).toEqual([]);
   });

@@ -69,13 +69,13 @@
         />
       </div>
       <div class="campo">
-        <label for="valor-contratado-novo">Valor contratado</label>
+        <label for="valor-inicial-novo">Valor inicial do empréstimo</label>
         <input
-          id="valor-contratado-novo"
+          id="valor-inicial-novo"
           type="text"
-          name="valorContratadoNovo"
+          name="valorInicialNovo"
           appBrlCurrency
-          [(ngModel)]="valorContratadoNovo"
+          [(ngModel)]="valorInicialNovo"
           placeholder="R$ 0,00"
           inputmode="numeric"
           required
@@ -131,6 +131,14 @@
           step="1"
           required
         />
+      </div>
+      <div class="resumo-iof" *ngIf="iofEstimadoNovo !== null && valorContratadoNovo !== null">
+        <p>IOF estimado: <strong>{{ iofEstimadoNovo | brl }}</strong></p>
+        <p>Valor financiado com IOF: <strong>{{ valorContratadoNovo | brl }}</strong></p>
+        <small>
+          Estimativa simplificada para pessoa física: 0,38% + 0,0082% ao dia, considerando
+          30 dias por parcela e limite de 365 dias.
+        </small>
       </div>
       <button type="submit" [disabled]="!podeCadastrar">Adicionar empréstimo</button>
     </form>

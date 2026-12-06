@@ -4,13 +4,27 @@ import {
   ParcelaEmprestimoProjetada,
 } from './emprestimo.model';
 
+export type PosicaoParcelasAdiantadas = 'proximas' | 'ultimas';
+
+export interface SimulacaoAdiantamentoParcelas {
+  parcelasAdiantadas: number;
+  parcelasRestantes: number;
+  valorParaAntecipar: number;
+  novoTotalEstimado: number;
+  economiaEstimada: number;
+}
+
 export const CREDOR_MAXIMO = 80;
+const IOF_ADICIONAL_PF = 0.0038;
+const IOF_DIARIO_PF = 0.000082;
+const IOF_DIAS_MAXIMOS = 365;
 
 export function emprestimoValido(emprestimo: NovoEmprestimo): boolean {
   return (
     emprestimo.credor.trim().length > 0 &&
     emprestimo.credor.trim().length <= CREDOR_MAXIMO &&
-    numeroPositivo(emprestimo.valorContratado) &&
+    numeroPositivo(emprestimo.valorInicial) &&
+    calcularIof(emprestimo.valorInicial, emprestimo.parcelas) !== null &&
     numeroPositivo(emprestimo.valorParcela) &&
     Number.isInteger(emprestimo.parcelas) &&
     emprestimo.parcelas > 0 &&
@@ -21,6 +35,22 @@ export function emprestimoValido(emprestimo: NovoEmprestimo): boolean {
     emprestimo.diaVencimento >= 1 &&
     emprestimo.diaVencimento <= 31
   );
+}
+
+export function calcularIof(valorInicial: number, parcelas: number): number | null {
+  if (!numeroPositivo(valorInicial) || !Number.isInteger(parcelas) || parcelas < 1) {
+    return null;
+  }
+
+  const dias = Math.min(parcelas * 30, IOF_DIAS_MAXIMOS);
+  return arredondarCentavos(
+    valorInicial * (IOF_ADICIONAL_PF + IOF_DIARIO_PF * dias),
+  );
+}
+
+export function valorContratadoComIof(valorInicial: number, parcelas: number): number | null {
+  const iof = calcularIof(valorInicial, parcelas);
+  return iof === null ? null : arredondarCentavos(valorInicial + iof);
 }
 
 export function parcelasRestantes(emprestimo: Emprestimo): number {
@@ -102,6 +132,46 @@ export function taxaJurosMensalEstimada(
   return (inferior + superior) / 2;
 }
 
+export function simularAdiantamentoParcelas(
+  emprestimo: Emprestimo,
+  quantidade: number,
+  posicao: PosicaoParcelasAdiantadas,
+  referencia: Date = new Date(),
+): SimulacaoAdiantamentoParcelas | null {
+  const restantes = parcelasRestantes(emprestimo);
+  const taxa = taxaJurosMensalEstimada(emprestimo);
+  if (
+    taxa === null ||
+    !Number.isInteger(quantidade) ||
+    quantidade < 1 ||
+    quantidade > restantes
+  ) {
+    return null;
+  }
+
+  const fracaoAteVencimento = fracaoMesAteVencimento(emprestimo, referencia);
+  const primeiroPrazo = posicao === 'proximas' ? 0 : restantes - quantidade;
+  let valorParaAntecipar = 0;
+  for (let indice = 0; indice < quantidade; indice += 1) {
+    const prazo = fracaoAteVencimento + primeiroPrazo + indice;
+    valorParaAntecipar += emprestimo.valorParcela / Math.pow(1 + taxa, prazo);
+  }
+
+  valorParaAntecipar = arredondarCentavos(valorParaAntecipar);
+  const parcelasRestantesDepois = restantes - quantidade;
+  const totalNominalRestante = restantes * emprestimo.valorParcela;
+  const novoTotalEstimado =
+    valorParaAntecipar + parcelasRestantesDepois * emprestimo.valorParcela;
+
+  return {
+    parcelasAdiantadas: quantidade,
+    parcelasRestantes: parcelasRestantesDepois,
+    valorParaAntecipar,
+    novoTotalEstimado: arredondarCentavos(novoTotalEstimado),
+    economiaEstimada: arredondarCentavos(totalNominalRestante - novoTotalEstimado),
+  };
+}
+
 export function saldoDevedorTotal(emprestimos: Emprestimo[]): number {
   return arredondarCentavos(emprestimos.reduce((total, item) => total + saldoDevedor(item), 0));
 }
@@ -127,6 +197,18 @@ function numeroPositivo(valor: unknown): valor is number {
 
 function valorPresenteParcelas(valorParcela: number, parcelas: number, taxa: number): number {
   return (valorParcela * -Math.expm1(-parcelas * Math.log1p(taxa))) / taxa;
+}
+
+function fracaoMesAteVencimento(emprestimo: Emprestimo, referencia: Date): number {
+  const ano = referencia.getFullYear();
+  const mes = referencia.getMonth();
+  const diasNoMes = new Date(ano, mes + 1, 0).getDate();
+  const diaVencimento = Math.min(emprestimo.diaVencimento, diasNoMes);
+  const hoje = Date.UTC(ano, mes, referencia.getDate());
+  const vencimento = Date.UTC(ano, mes, diaVencimento);
+  const diasAteVencimento = Math.max(0, (vencimento - hoje) / 86_400_000);
+
+  return diasAteVencimento / diasNoMes;
 }
 
 function arredondarCentavos(valor: number): number {

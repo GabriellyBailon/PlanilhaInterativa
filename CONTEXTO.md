@@ -165,6 +165,23 @@ interface EstadoCartoes {
 
 O modelo e a persistência ainda mantêm `gastos`, mas a interface atual não exibe nem permite gerenciar gastos individuais; o fluxo disponível é o de compras parceladas.
 
+```typescript
+interface Emprestimo {
+  id: number;
+  credor: string;
+  valorInicial?: number; // principal antes do IOF; ausente em registros antigos
+  iof?: number;          // estimativa simplificada para pessoa física
+  valorContratado: number; // valor inicial + IOF
+  valorParcela: number;
+  parcelas: number;
+  parcelasPagas: number;
+  diaVencimento: number;
+}
+```
+
+- `EmprestimosFacade` calcula o IOF no cadastro e na edição. A estimativa é `arredondarCentavos(valorInicial × (0,0038 + 0,000082 × min(parcelas × 30, 365)))`; o valor contratado com IOF é usado como principal para estimar juros e taxa mensal
+- Ao carregar registros antigos sem `valorInicial` e `iof`, `EmprestimosStorageService` interpreta o valor contratado existente como valor inicial e acrescenta o IOF calculado para normalizar o empréstimo carregado
+
 ---
 
 ## Funcionalidades atuais
@@ -190,13 +207,16 @@ O modelo e a persistência ainda mantêm `gastos`, mas a interface atual não ex
 
 ### Empréstimos
 
-- Página `/emprestimos` para cadastro e acompanhamento de credor/instituição, valor contratado, valor da parcela, total e quantidade de parcelas pagas e dia de vencimento.
-- Validação: credor obrigatório de até 80 caracteres; valor contratado e valor da parcela maiores que zero; quantidade total de parcelas inteira e positiva; parcelas pagas inteiras entre zero e o total; vencimento inteiro de 1 a 31.
-- Exibe valor contratado, saldo restante estimado, total mensal das parcelas em aberto, total pago ao fim do contrato estimado, juros totais estimados e taxa mensal efetiva implícita. O cálculo da taxa assume parcelas mensais iguais, com a primeira ao fim do primeiro mês; se o total das parcelas ficar abaixo do valor contratado, a taxa positiva não é estimável. Juros futuros e amortizações não são modelados.
+- Página `/emprestimos` para cadastro e acompanhamento do valor inicial, IOF, valor contratado, parcelas e vencimento do empréstimo.
+- No cadastro e na edição, o usuário informa o valor inicial antes do IOF. O IOF estimado é calculado pela regra simplificada para pessoa física: 0,38% adicional mais 0,0082% ao dia, considerando 30 dias por parcela e limitando a parcela diária a 365 dias. O IOF é exibido separadamente e somado ao valor inicial para formar `valorContratado`.
+- Validação: credor obrigatório de até 80 caracteres; valor inicial e valor da parcela maiores que zero; quantidade total de parcelas inteira e positiva; parcelas pagas inteiras entre zero e o total; vencimento inteiro de 1 a 31.
+- Exibe valor inicial, IOF estimado, valor contratado com IOF, saldo restante estimado, total mensal das parcelas em aberto, total pago ao fim do contrato estimado, juros totais estimados e taxa mensal efetiva implícita. O cálculo da taxa usa o valor contratado com IOF e assume parcelas mensais iguais, com a primeira ao fim do primeiro mês; se o total das parcelas ficar abaixo desse valor, a taxa positiva não é estimável. Juros futuros e amortizações não são modelados.
 - **Visualizar parcelas** abre um modal com a tabela de todas as parcelas, mês de referência, situação e saldo após cada parcela; fecha pelo botão ou Esc. Como não há data inicial no modelo, quando há parcelas em aberto a primeira delas é estimada para o mês atual e as parcelas pagas são colocadas nos meses anteriores; se o empréstimo estiver quitado, todas ficam em meses anteriores. Os meses projetados não são datas contratuais confirmadas.
+- **Simular adiantamento** permite escolher a antecipação das próximas ou das últimas parcelas restantes e a quantidade. O cálculo desconta cada parcela pelo valor presente, usando a taxa mensal implícita; requer taxa estimável, mas aceita taxa zero. A parcela não paga do mês atual usa um prazo proporcional aos dias até o vencimento cadastrado, dividido pelos dias do mês; após o vencimento, essa parcela é considerada sem desconto.
+- A simulação não altera o estado persistido. O modal destaca que valores, prazo e economia são estimativas, não uma cotação de quitação; o valor definitivo deve ser confirmado com a instituição financeira.
 - Os campos editáveis aparecem ao clicar **Editar empréstimo**; cancelar descarta os valores transitórios. **Marcar parcela paga** incrementa o contador sem ultrapassar o total. Remoção individual e limpeza geral pedem confirmação.
 - A partir de um empréstimo, controles permitem alternar entre grade e um registro por vez e ordenar por credor, saldo, maior parcela mensal em aberto ou valor contratado. O nome da instituição recebe as mesmas cores por banco reconhecido usadas nos cartões.
-- Persistência independente em `localStorage` (`emprestimos:v1`), validada por `EmprestimosStorageService`.
+- Persistência independente em `localStorage` (`emprestimos:v1`), validada por `EmprestimosStorageService`; registros antigos sem os campos de IOF são normalizados no carregamento com base no valor contratado original.
 
 ### Cabeçalho
 
@@ -266,10 +286,11 @@ O modelo e a persistência ainda mantêm `gastos`, mas a interface atual não ex
 | `planilha-financeira/src/app/features/cartoes/data-access/cartoes.facade.ts` | Estado, regras e persistência dos cartões |
 | `planilha-financeira/src/app/features/cartoes/data-access/cartoes-storage.service.ts` | Leitura/gravação e validação em `localStorage` |
 | `planilha-financeira/src/app/features/emprestimos/pages/emprestimos-page.component.ts` | Cadastro, resumo, filtros, ordenação e coordenação de ações |
-| `planilha-financeira/src/app/features/emprestimos/components/emprestimo-item/` | Resumo, modal do cronograma, campos de edição condicional e ações |
-| `planilha-financeira/src/app/features/emprestimos/domain/emprestimo-calculos.ts` | Validação, saldo, cronograma projetado, total pago e taxa mensal estimada |
-| `planilha-financeira/src/app/features/emprestimos/data-access/emprestimos.facade.ts` | Estado, ações e persistência dos empréstimos |
-| `planilha-financeira/src/app/features/emprestimos/data-access/emprestimos-storage.service.ts` | Leitura/gravação e validação do estado persistido |
+| `planilha-financeira/src/app/features/emprestimos/components/emprestimo-item/` | Resumo do IOF e valor financiado, modais de cronograma/adiantamento, campos de edição e ações |
+| `planilha-financeira/src/app/features/emprestimos/domain/emprestimo.model.ts` | Modelos do empréstimo, valor inicial, IOF e estado persistido |
+| `planilha-financeira/src/app/features/emprestimos/domain/emprestimo-calculos.ts` | IOF estimado, validação, saldo, cronograma, taxa mensal e simulação de antecipação |
+| `planilha-financeira/src/app/features/emprestimos/data-access/emprestimos.facade.ts` | Estado, cálculo do valor contratado com IOF, ações e persistência |
+| `planilha-financeira/src/app/features/emprestimos/data-access/emprestimos-storage.service.ts` | Leitura/gravação, validação e normalização de empréstimos antigos com IOF |
 | `planilha-financeira/src/app/features/planilha/pages/planilha-page.component.ts` | Estado da tela, ações, edição e coordenação de persistência |
 | `planilha-financeira/src/app/features/planilha/pages/planilha-page.component.html` | Cabeçalho, resumo financeiro e composição dos componentes |
 | `planilha-financeira/src/app/features/planilha/pages/styles/` | Estilos da página divididos por área e responsividade |
@@ -311,6 +332,7 @@ Registre aqui cada feature ou ajuste relevante (mais recente no topo).
 
 | Data | Tipo | Descrição | Arquivos principais |
 |------|------|-----------|---------------------|
+| 2026-12-06 | Feature/Docs | IOF simplificado sobre o valor inicial no cadastro/edição e migração de empréstimos antigos; simulação de antecipação com aviso destacado e desconto proporcional até o vencimento | `planilha-financeira/src/app/features/emprestimos/`, `planilha-financeira/README.md`, `planilha-financeira/docs/arquitetura.md`, `CONTEXTO.md` |
 | 2026-12-06 | Feature/Docs | Modal amplo para visualizar todas as parcelas do empréstimo, meses de referência estimados, situação e saldo acumulado por parcela | `planilha-financeira/src/app/features/emprestimos/components/emprestimo-item/`, `planilha-financeira/src/app/features/emprestimos/domain/emprestimo-calculos.ts`, `planilha-financeira/README.md`, `planilha-financeira/docs/arquitetura.md`, `CONTEXTO.md` |
 | 2026-12-06 | Feature/Docs | Página de empréstimos com cadastro, parcelas, estimativas de total e juros, edição sob demanda, cores de instituição compartilhadas e controles de visualização/ordenação | `planilha-financeira/src/app/features/emprestimos/`, `planilha-financeira/src/app/shared/utils/`, `planilha-financeira/src/app/shared/styles/`, `planilha-financeira/src/app/app.routes.ts`, `planilha-financeira/README.md`, `planilha-financeira/docs/arquitetura.md`, `CONTEXTO.md` |
 | 2026-12-06 | Feature/Docs | Cadastro da parcela atual, indicação de parcela do mês paga, previsão de quitação e cálculo do saldo restante comprometido no limite | `src/app/features/cartoes/`, `planilha-financeira/README.md`, `planilha-financeira/docs/arquitetura.md`, `CONTEXTO.md` |

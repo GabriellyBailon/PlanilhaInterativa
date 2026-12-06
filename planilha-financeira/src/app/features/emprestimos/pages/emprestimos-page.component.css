@@ -118,6 +118,25 @@
   cursor: pointer;
 }
 
+.resumo-iof {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: baseline;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.resumo-iof p {
+  margin: 0;
+}
+
+.resumo-iof small {
+  flex-basis: 100%;
+  line-height: 1.4;
+}
+
 .formulario-cadastro button[type='submit']:disabled {
   opacity: 0.5;
   cursor: not-allowed;

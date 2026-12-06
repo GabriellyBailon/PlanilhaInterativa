@@ -13,7 +13,13 @@ import { BrlCurrencyDirective } from '../../../shared/directives/brl-currency.di
 import { BrlPipe } from '../../../shared/pipes/brl.pipe';
 import { EmprestimoItemComponent } from '../components/emprestimo-item/emprestimo-item.component';
 import { EmprestimosFacade } from '../data-access/emprestimos.facade';
-import { CREDOR_MAXIMO, emprestimoValido, saldoDevedor } from '../domain/emprestimo-calculos';
+import {
+  calcularIof,
+  CREDOR_MAXIMO,
+  emprestimoValido,
+  saldoDevedor,
+  valorContratadoComIof,
+} from '../domain/emprestimo-calculos';
 import { Emprestimo, NovoEmprestimo } from '../domain/emprestimo.model';
 
 @Component({
@@ -49,7 +55,7 @@ export class EmprestimosPageComponent implements OnInit {
   readonly credorMaximo = CREDOR_MAXIMO;
   readonly tituloPagina = 'Gerenciamento de empréstimos';
   credorNovo = '';
-  valorContratadoNovo = 0;
+  valorInicialNovo = 0;
   valorParcelaNova = 0;
   parcelasNovas = 1;
   parcelasPagasNovas = 0;
@@ -123,6 +129,14 @@ export class EmprestimosPageComponent implements OnInit {
     return emprestimoValido(this.novoEmprestimo());
   }
 
+  get iofEstimadoNovo(): number | null {
+    return calcularIof(this.valorInicialNovo, this.parcelasNovas);
+  }
+
+  get valorContratadoNovo(): number | null {
+    return valorContratadoComIof(this.valorInicialNovo, this.parcelasNovas);
+  }
+
   ngOnInit(): void {
     this.facade.carregarDados();
   }
@@ -140,7 +154,7 @@ export class EmprestimosPageComponent implements OnInit {
       return;
     }
     this.credorNovo = '';
-    this.valorContratadoNovo = 0;
+    this.valorInicialNovo = 0;
     this.valorParcelaNova = 0;
     this.parcelasNovas = 1;
     this.parcelasPagasNovas = 0;
@@ -199,7 +213,7 @@ export class EmprestimosPageComponent implements OnInit {
   private novoEmprestimo(): NovoEmprestimo {
     return {
       credor: this.credorNovo,
-      valorContratado: this.valorContratadoNovo,
+      valorInicial: this.valorInicialNovo,
       valorParcela: this.valorParcelaNova,
       parcelas: this.parcelasNovas,
       parcelasPagas: this.parcelasPagasNovas,

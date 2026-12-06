@@ -19,7 +19,9 @@ describe('Armazenamento de empréstimos', () => {
           {
             id: 1,
             credor: 'Banco',
-            valorContratado: 1000,
+            valorContratado: 1028.4,
+            valorInicial: 1000,
+            iof: 28.4,
             valorParcela: 100,
             parcelas: 10,
             parcelasPagas: 2,
@@ -30,7 +32,38 @@ describe('Armazenamento de empréstimos', () => {
       }),
     ).toBeTrue();
 
-    expect(armazenamento.carregar()?.emprestimos[0].parcelasPagas).toBe(2);
+    const emprestimo = armazenamento.carregar()?.emprestimos[0];
+    expect(emprestimo?.parcelasPagas).toBe(2);
+    expect(emprestimo?.valorInicial).toBe(1000);
+    expect(emprestimo?.iof).toBe(28.4);
+  });
+
+  it('calcula e inclui IOF ao carregar empréstimos antigos', () => {
+    localStorage.setItem(
+      EMPRESTIMOS_STORAGE_KEY,
+      JSON.stringify({
+        emprestimos: [
+          {
+            id: 1,
+            credor: 'Banco',
+            valorContratado: 1000,
+            valorParcela: 100,
+            parcelas: 10,
+            parcelasPagas: 2,
+            diaVencimento: 15,
+          },
+        ],
+        nextId: 2,
+      }),
+    );
+
+    expect(armazenamento.carregar()?.emprestimos[0]).toEqual(
+      jasmine.objectContaining({
+        valorContratado: 1028.4,
+        valorInicial: 1000,
+        iof: 28.4,
+      }),
+    );
   });
 
   it('rejeita dados persistidos inválidos', () => {

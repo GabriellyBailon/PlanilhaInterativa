@@ -1,5 +1,9 @@
 import { Injectable } from '@angular/core';
-import { emprestimoValido } from '../domain/emprestimo-calculos';
+import {
+  calcularIof,
+  emprestimoValido,
+  valorContratadoComIof,
+} from '../domain/emprestimo-calculos';
 import { Emprestimo, EstadoEmprestimos } from '../domain/emprestimo.model';
 
 export const EMPRESTIMOS_STORAGE_KEY = 'emprestimos:v1';
@@ -77,6 +81,10 @@ export class EmprestimosStorageService {
       parcelasPagas: registro['parcelasPagas'],
       diaVencimento: registro['diaVencimento'],
     };
+    const temValorInicial = Object.prototype.hasOwnProperty.call(registro, 'valorInicial');
+    const temIof = Object.prototype.hasOwnProperty.call(registro, 'iof');
+    const valorInicialPersistido = registro['valorInicial'];
+    const iofPersistido = registro['iof'];
     const id = registro['id'];
     if (
       typeof id !== 'number' ||
@@ -84,13 +92,31 @@ export class EmprestimosStorageService {
       id < 1 ||
       typeof dados.credor !== 'string' ||
       typeof dados.valorContratado !== 'number' ||
+      !Number.isFinite(dados.valorContratado) ||
       typeof dados.valorParcela !== 'number' ||
       typeof dados.parcelas !== 'number' ||
       typeof dados.parcelasPagas !== 'number' ||
       typeof dados.diaVencimento !== 'number' ||
+      temValorInicial !== temIof ||
+      (temValorInicial && typeof valorInicialPersistido !== 'number') ||
+      (temIof && typeof iofPersistido !== 'number')
+    ) {
+      return null;
+    }
+
+    const valorInicial =
+      typeof valorInicialPersistido === 'number'
+        ? valorInicialPersistido
+        : dados.valorContratado;
+    const iof = calcularIof(valorInicial, dados.parcelas);
+    const valorContratado = valorContratadoComIof(valorInicial, dados.parcelas);
+    if (
+      iof === null ||
+      valorContratado === null ||
+      (temIof && (iofPersistido !== iof || dados.valorContratado !== valorContratado)) ||
       !emprestimoValido({
         credor: dados.credor,
-        valorContratado: dados.valorContratado,
+        valorInicial,
         valorParcela: dados.valorParcela,
         parcelas: dados.parcelas,
         parcelasPagas: dados.parcelasPagas,
@@ -103,7 +129,9 @@ export class EmprestimosStorageService {
     return {
       id,
       credor: dados.credor.trim(),
-      valorContratado: dados.valorContratado,
+      valorContratado,
+      valorInicial,
+      iof,
       valorParcela: dados.valorParcela,
       parcelas: dados.parcelas,
       parcelasPagas: dados.parcelasPagas,

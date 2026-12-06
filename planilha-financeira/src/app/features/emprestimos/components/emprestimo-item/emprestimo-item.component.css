@@ -130,6 +130,10 @@
   box-shadow: var(--shadow-dialog);
 }
 
+.simulacao-dialog {
+  width: min(94vw, 42rem);
+}
+
 .cronograma-dialog::backdrop {
   background: var(--color-backdrop);
 }
@@ -176,6 +180,56 @@
   overflow: auto;
 }
 
+.controles-simulacao,
+.resumo-simulacao {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+
+.controles-simulacao select,
+.controles-simulacao input {
+  width: 100%;
+  min-width: 0;
+  padding: 0.5rem 0.625rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.resumo-simulacao div {
+  min-width: 0;
+  padding: 0.75rem;
+  background: var(--color-surface-muted);
+  border-radius: var(--radius-control);
+}
+
+.resumo-simulacao dt {
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+}
+
+.resumo-simulacao dd {
+  margin: 0.25rem 0 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.aviso-simulacao {
+  margin-top: 0.5rem;
+  padding: 0.75rem;
+  border: 1px solid var(--color-warning);
+  border-left-width: 4px;
+  border-radius: var(--radius-control);
+  background: var(--color-warning-surface);
+  color: var(--color-warning);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
 .cronograma table {
   width: 100%;
   min-width: 42rem;
@@ -211,6 +265,11 @@
   .cronograma-dialog {
     max-height: 92vh;
   }
+
+  .controles-simulacao,
+  .resumo-simulacao {
+    grid-template-columns: 1fr;
+  }
 }
 
 .formulario-emprestimo {
@@ -235,6 +294,20 @@
 .campo label {
   color: var(--color-text-muted);
   font-size: 0.8rem;
+}
+
+.previsao-iof {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.previsao-iof p {
+  margin: 0 0 0.35rem;
+}
+
+.previsao-iof small {
+  display: block;
 }
 
 .campo input {

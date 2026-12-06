@@ -1,8 +1,10 @@
 import { Injectable, inject } from '@angular/core';
 import {
   emprestimoValido,
+  calcularIof,
   parcelasMensaisTotal,
   saldoDevedorTotal,
+  valorContratadoComIof,
   valorContratadoTotal,
 } from '../domain/emprestimo-calculos';
 import { Emprestimo, NovoEmprestimo } from '../domain/emprestimo.model';
@@ -38,7 +40,9 @@ export class EmprestimosFacade {
   }
 
   cadastrarEmprestimo(dados: NovoEmprestimo): boolean {
-    if (!emprestimoValido(dados)) {
+    const iof = calcularIof(dados.valorInicial, dados.parcelas);
+    const valorContratado = valorContratadoComIof(dados.valorInicial, dados.parcelas);
+    if (!emprestimoValido(dados) || iof === null || valorContratado === null) {
       return false;
     }
 
@@ -47,6 +51,8 @@ export class EmprestimosFacade {
       {
         id: this.nextId++,
         ...dados,
+        iof,
+        valorContratado,
         credor: dados.credor.trim(),
       },
     ];
@@ -55,12 +61,27 @@ export class EmprestimosFacade {
   }
 
   atualizarEmprestimo(id: number, dados: NovoEmprestimo): boolean {
-    if (!emprestimoValido(dados) || !this.emprestimos.some((item) => item.id === id)) {
+    const iof = calcularIof(dados.valorInicial, dados.parcelas);
+    const valorContratado = valorContratadoComIof(dados.valorInicial, dados.parcelas);
+    if (
+      !emprestimoValido(dados) ||
+      iof === null ||
+      valorContratado === null ||
+      !this.emprestimos.some((item) => item.id === id)
+    ) {
       return false;
     }
 
     this.emprestimos = this.emprestimos.map((item) =>
-      item.id === id ? { ...dados, credor: dados.credor.trim(), id } : item,
+      item.id === id
+        ? {
+            ...dados,
+            iof,
+            valorContratado,
+            credor: dados.credor.trim(),
+            id,
+          }
+        : item,
     );
     this.persistir();
     return true;

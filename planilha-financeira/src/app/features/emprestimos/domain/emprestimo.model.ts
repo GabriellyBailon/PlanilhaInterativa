@@ -2,6 +2,8 @@ export interface Emprestimo {
   id: number;
   credor: string;
   valorContratado: number;
+  valorInicial?: number;
+  iof?: number;
   valorParcela: number;
   parcelas: number;
   parcelasPagas: number;
@@ -10,7 +12,7 @@ export interface Emprestimo {
 
 export interface NovoEmprestimo {
   credor: string;
-  valorContratado: number;
+  valorInicial: number;
   valorParcela: number;
   parcelas: number;
   parcelasPagas: number;

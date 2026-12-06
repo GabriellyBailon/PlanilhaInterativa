@@ -24,7 +24,7 @@ describe('Página de empréstimos', () => {
     expect(pagina.podeCadastrar).toBeFalse();
 
     pagina.credorNovo = 'Banco';
-    pagina.valorContratadoNovo = 1200;
+    pagina.valorInicialNovo = 1200;
     pagina.valorParcelaNova = 120;
     pagina.parcelasNovas = 10;
     pagina.parcelasPagasNovas = 2;
@@ -32,11 +32,17 @@ describe('Página de empréstimos', () => {
     fixture.detectChanges();
 
     expect(pagina.podeCadastrar).toBeTrue();
+    expect(fixture.nativeElement.querySelector('.resumo-iof')?.textContent).toContain(
+      'R$ 34,08',
+    );
     pagina.cadastrarEmprestimo();
     fixture.detectChanges();
 
     expect(pagina.emprestimos.length).toBe(1);
     expect(pagina.saldoDevedorTotal).toBe(960);
+    expect(pagina.emprestimos[0].valorInicial).toBe(1200);
+    expect(pagina.emprestimos[0].iof).toBe(34.08);
+    expect(pagina.emprestimos[0].valorContratado).toBe(1234.08);
     expect(fixture.nativeElement.textContent).toContain('Banco');
     expect(JSON.parse(localStorage.getItem(EMPRESTIMOS_STORAGE_KEY) ?? '{}').emprestimos.length)
       .toBe(1);
@@ -107,6 +113,70 @@ describe('Página de empréstimos', () => {
 
     (dialogo.querySelector('.fechar-cronograma') as HTMLButtonElement).click();
     expect(dialogo.open).toBeFalse();
+  });
+
+  it('simula o adiantamento das próximas ou últimas parcelas sem alterar o empréstimo', () => {
+    const emprestimo = {
+      id: 1,
+      credor: 'Itaú',
+      valorContratado: 1000,
+      valorParcela: 120,
+      parcelas: 10,
+      parcelasPagas: 2,
+      diaVencimento: 15,
+    };
+    pagina.emprestimos = [emprestimo];
+    fixture.detectChanges();
+
+    const item = fixture.nativeElement.querySelector('app-emprestimo-item') as HTMLElement;
+    const botao = item.querySelector(
+      'button:not([disabled]).alternar-cronograma:last-of-type',
+    ) as HTMLButtonElement;
+    botao.click();
+    fixture.detectChanges();
+
+    const dialogo = item.querySelector('.simulacao-dialog') as HTMLDialogElement;
+    expect(dialogo.open).toBeTrue();
+    expect(dialogo.textContent).toContain('apenas uma simulação estimada');
+    expect(dialogo.textContent).toContain('Valor estimado para antecipar agora');
+    const valorInicial = dialogo.querySelector('.resumo-simulacao dd')?.textContent?.trim();
+
+    const posicao = dialogo.querySelector('select') as HTMLSelectElement;
+    posicao.value = 'proximas';
+    posicao.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    const valorProximas = dialogo.querySelector('.resumo-simulacao dd')?.textContent?.trim();
+
+    posicao.value = 'ultimas';
+    posicao.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(dialogo.querySelector('.resumo-simulacao dd')?.textContent?.trim()).toBe(valorInicial);
+    expect(valorProximas).not.toBe(valorInicial);
+    expect(pagina.emprestimos[0]).toEqual(emprestimo);
+  });
+
+  it('bloqueia a simulação quando não é possível estimar a taxa mensal', () => {
+    pagina.emprestimos = [
+      {
+        id: 1,
+        credor: 'Itaú',
+        valorContratado: 1100,
+        valorParcela: 100,
+        parcelas: 10,
+        parcelasPagas: 2,
+        diaVencimento: 15,
+      },
+    ];
+    fixture.detectChanges();
+
+    const item = fixture.nativeElement.querySelector('app-emprestimo-item') as HTMLElement;
+    const botoes = Array.from(
+      item.querySelectorAll<HTMLButtonElement>('.alternar-cronograma'),
+    );
+    const botaoSimulacao = botoes[botoes.length - 1];
+    expect(botaoSimulacao.disabled).toBeTrue();
+    expect(item.textContent).toContain('a taxa mensal de juros não pôde ser estimada');
+    expect(item.querySelector('.simulacao-dialog')).toBeNull();
   });
 
   it('ordena por credor, saldo, parcela mensal e valor contratado', () => {

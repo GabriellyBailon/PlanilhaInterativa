@@ -15,11 +15,16 @@ import { BrlPipe } from '../../../../shared/pipes/brl.pipe';
 import { classeInstituicaoFinanceira } from '../../../../shared/utils/classe-instituicao-financeira';
 import {
   CREDOR_MAXIMO,
+  calcularIof,
   cronogramaParcelasEmprestimo,
   jurosTotaisEstimados,
   parcelasRestantes,
   saldoDevedor,
+  simularAdiantamentoParcelas,
+  PosicaoParcelasAdiantadas,
+  SimulacaoAdiantamentoParcelas,
   taxaJurosMensalEstimada,
+  valorContratadoComIof,
   valorTotalPagoEstimado,
 } from '../../domain/emprestimo-calculos';
 import {
@@ -46,13 +51,16 @@ export class EmprestimoItemComponent implements OnChanges {
 
   readonly credorMaximo = CREDOR_MAXIMO;
   credor = '';
-  valorContratado = 0;
+  valorInicial = 0;
   valorParcela = 0;
   parcelas = 1;
   parcelasPagas = 0;
   diaVencimento = 1;
   editando = false;
   cronogramaVisivel = false;
+  simulacaoVisivel = false;
+  quantidadeParcelasAdiantadas = 1;
+  posicaoParcelasAdiantadas: PosicaoParcelasAdiantadas = 'ultimas';
   private readonly formatadorMes = new Intl.DateTimeFormat('pt-BR', {
     month: 'long',
     year: 'numeric',
@@ -82,8 +90,36 @@ export class EmprestimoItemComponent implements OnChanges {
     return taxaJurosMensalEstimada(this.emprestimo);
   }
 
+  get iofEmprestimo(): number {
+    return this.emprestimo.iof ?? 0;
+  }
+
+  get valorInicialEmprestimo(): number {
+    return this.emprestimo.valorInicial ?? this.emprestimo.valorContratado;
+  }
+
+  get iofEditado(): number | null {
+    return calcularIof(this.valorInicial, this.parcelas);
+  }
+
+  get valorContratadoEditado(): number | null {
+    return valorContratadoComIof(this.valorInicial, this.parcelas);
+  }
+
   get cronogramaParcelas(): ParcelaEmprestimoProjetada[] {
     return cronogramaParcelasEmprestimo(this.emprestimo);
+  }
+
+  get simulacaoAdiantamento(): SimulacaoAdiantamentoParcelas | null {
+    return simularAdiantamentoParcelas(
+      this.emprestimo,
+      this.quantidadeParcelasAdiantadas,
+      this.posicaoParcelasAdiantadas,
+    );
+  }
+
+  get podeSimularAdiantamento(): boolean {
+    return this.taxaMensalEstimada !== null && this.restantes > 0 && !this.editando;
   }
 
   @ViewChild('cronogramaDialog')
@@ -93,10 +129,17 @@ export class EmprestimoItemComponent implements OnChanges {
     }
   }
 
+  @ViewChild('simulacaoDialog')
+  set simulacaoDialog(dialogo: ElementRef<HTMLDialogElement> | undefined) {
+    if (dialogo && this.simulacaoVisivel && !dialogo.nativeElement.open) {
+      dialogo.nativeElement.showModal();
+    }
+  }
+
   get podeSalvar(): boolean {
     return (
       this.credor.trim().length > 0 &&
-      this.valorContratado > 0 &&
+      this.valorInicial > 0 &&
       this.valorParcela > 0 &&
       Number.isInteger(this.parcelas) &&
       this.parcelas > 0 &&
@@ -136,9 +179,22 @@ export class EmprestimoItemComponent implements OnChanges {
     this.cronogramaVisivel = false;
   }
 
+  abrirSimulacao(): void {
+    if (!this.podeSimularAdiantamento) {
+      return;
+    }
+    this.quantidadeParcelasAdiantadas = 1;
+    this.posicaoParcelasAdiantadas = 'ultimas';
+    this.simulacaoVisivel = true;
+  }
+
+  fecharSimulacao(): void {
+    this.simulacaoVisivel = false;
+  }
+
   private sincronizarCampos(): void {
     this.credor = this.emprestimo.credor;
-    this.valorContratado = this.emprestimo.valorContratado;
+    this.valorInicial = this.valorInicialEmprestimo;
     this.valorParcela = this.emprestimo.valorParcela;
     this.parcelas = this.emprestimo.parcelas;
     this.parcelasPagas = this.emprestimo.parcelasPagas;
@@ -151,7 +207,7 @@ export class EmprestimoItemComponent implements OnChanges {
     }
     this.atualizar.emit({
       credor: this.credor,
-      valorContratado: this.valorContratado,
+      valorInicial: this.valorInicial,
       valorParcela: this.valorParcela,
       parcelas: this.parcelas,
       parcelasPagas: this.parcelasPagas,
