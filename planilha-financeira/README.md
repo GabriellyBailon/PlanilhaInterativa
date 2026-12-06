@@ -1,6 +1,8 @@
 # Planejador de Finanças
 
-Aplicação Angular para controle de entradas (ganhos), economias e saídas (gastos), com formatação em Real brasileiro, saldo e gráfico de pizza por categoria.
+Aplicação Angular para controle de entradas (ganhos), economias e saídas (gastos), com formatação em Real brasileiro, saldo e gráfico de pizza por categoria. Também inclui o cadastro de cartões de crédito.
+
+O menu alterna entre **Planilha** e **Cartões**: fica na lateral em telas maiores e no topo em telas menores.
 
 ## Funcionalidades
 
@@ -29,6 +31,15 @@ Aplicação Angular para controle de entradas (ganhos), economias e saídas (gas
 > Lançamentos, nome da planilha e preferência de exibição dos percentuais são salvos automaticamente no navegador (`localStorage`). Ao recarregar a página, os dados são restaurados no mesmo dispositivo.
 
 O nome da planilha aceita até **80 caracteres**. Para exportar, informe um nome e tenha pelo menos um lançamento.
+
+### Cartões de crédito
+
+- Página em `/cartoes` para cadastrar um ou mais cartões (comece pelo primeiro)
+- Cada cartão guarda **nome**, **limite**, **dia de vencimento** (1 a 31), **fatura atual** e compras parceladas
+- O resumo mostra **limite total**, **fatura total estimada** e **limite disponível**. A fatura estimada soma a fatura atual às parcelas mensais das compras, arredondadas para centavos; o limite disponível desconta da soma dos limites a fatura atual e o valor total das compras parceladas
+- Compras parceladas podem ser cadastradas com descrição, valor total e número de parcelas, e removidas com confirmação. Os dados do cartão podem ser atualizados; cartões podem ser excluídos e todos os cartões podem ser apagados, sempre com confirmação
+- A tela atual não oferece cadastro ou gerenciamento de gastos individuais
+- Os cartões são salvos no navegador em uma chave separada da planilha (`cartoes-credito:v1`)
 
 ## Como usar a importação/exportação CSV
 

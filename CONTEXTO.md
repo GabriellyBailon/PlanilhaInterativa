@@ -3,13 +3,13 @@
 > **Para agentes de IA:** leia este arquivo antes de alterar o código.  
 > **Obrigatório:** ao concluir qualquer feature nova ou ajuste de comportamento, atualize as seções relevantes (especialmente **Histórico de funcionalidades**, **Funcionalidades atuais** e **Arquivos-chave**). Registre data (`AAAA-MM-DD`), o que mudou e quais arquivos foram tocados.
 
-**Última atualização:** 2026-11-14
+**Última atualização:** 2026-12-06
 
 ---
 
 ## Visão geral
 
-Aplicação web **Planejador de Finanças** para registrar **entradas (ganhos)**, **economias** e **saídas (gastos)**, exibir saldo e um **gráfico de pizza** por categorias. Interface em português (pt-BR), valores em Real (R$).
+Aplicação web **Planejador de Finanças** para registrar **entradas (ganhos)**, **economias** e **saídas (gastos)**, exibir saldo e um **gráfico de pizza** por categorias, e cadastrar **cartões de crédito**. Interface em português (pt-BR), valores em Real (R$). O menu com as ferramentas **Planilha** e **Cartões** fica na lateral em telas maiores e no topo em telas menores.
 
 | Item | Valor |
 |------|--------|
@@ -17,7 +17,7 @@ Aplicação web **Planejador de Finanças** para registrar **entradas (ganhos)**
 | App Angular | `planilha-financeira/` |
 | Framework | Angular 19 (standalone components) |
 | Gráficos | Chart.js 4 (`chart.js/auto`) |
-| Persistência | `localStorage` (chave `planilha-financeira:v1`) via `PlanilhaStorageService` |
+| Persistência | `localStorage`: planilha em `planilha-financeira:v1`; cartões em `cartoes-credito:v1` |
 
 ---
 
@@ -68,14 +68,20 @@ PlanilhaInterativa/
 │   ├── _redirects                   ← redireciona 404 para SPA
 │   ├── src/
 │   │   ├── app/
-│   │   │   ├── app.component.ts/html       ← shell da aplicação
+│   │   │   ├── app.component.ts/html       ← shell + menu das ferramentas
 │   │   │   ├── app.config.ts
+│   │   │   ├── app.routes.ts               ← `/` planilha e `/cartoes`
 │   │   │   ├── features/planilha/
 │   │   │   │   ├── pages/                  ← composição da tela + estilos por área
 │   │   │   │   ├── components/             ← gráfico e seção reutilizável de categoria
 │   │   │   │   ├── domain/                 ← modelos e cálculos puros
 │   │   │   │   └── data-access/            ← localStorage e CSV
-│   │   │   └── shared/                     ← diretiva monetária e pipes reutilizáveis
+│   │   │   ├── features/cartoes/
+│   │   │   │   ├── pages/                  ← cadastro, resumo e lista de cartões
+│   │   │   │   ├── components/             ← cartão individual (repetível)
+│   │   │   │   ├── domain/                 ← modelos e cálculos puros
+│   │   │   │   └── data-access/            ← localStorage e fachada
+│   │   │   └── shared/                     ← menu, diretiva monetária e pipes
 │   │   ├── main.ts
 │   │   └── styles.css
 │   ├── angular.json
@@ -110,9 +116,64 @@ interface EstadoPlanilha {
 - **saidas:** lista de gastos  
 - **nomePagina:** título personalizado da planilha; vazio exibe **"Planejador de Finanças"**
 
+```typescript
+interface GastoCartao {
+  id: number;
+  descricao: string;
+  valor: number;     // sempre > 0
+  criadoEm?: string; // ISO 8601
+}
+
+interface CompraCartao {
+  id: number;
+  descricao: string;
+  valorTotal: number; // sempre > 0
+  parcelas: number;   // inteiro > 0
+  criadoEm?: string;  // ISO 8601
+}
+
+interface CartaoCredito {
+  id: number;
+  nome: string;          // até 80 caracteres
+  limite: number;        // > 0
+  diaVencimento: number; // inteiro 1–31
+  valorFatura: number;   // ≥ 0
+  gastos: GastoCartao[];
+  compras: CompraCartao[];
+}
+
+interface EstadoCartoes {
+  cartoes: CartaoCredito[];
+  nextId: number;
+  nextGastoId: number;
+  nextCompraId: number;
+}
+```
+
+- **limite total:** soma dos limites dos cartões
+- **fatura projetada:** `valorFatura + soma das parcelas mensais` (cada parcela arredondada para centavos)
+- **limite comprometido:** `valorFatura + soma do valor total das compras parceladas`
+- **limite disponível:** `limite - limite comprometido` (por cartão; no total, soma dos limites menos o comprometido de todos)
+
+O modelo e a persistência ainda mantêm `gastos`, mas a interface atual não exibe nem permite gerenciar gastos individuais; o fluxo disponível é o de compras parceladas.
+
 ---
 
 ## Funcionalidades atuais
+
+### Menu
+
+- Navegação entre **Planilha** (`/`) e **Cartões** (`/cartoes`), com o item ativo destacado. O menu fica na lateral em telas maiores e no topo em telas menores.
+
+### Cartões de crédito
+
+- Página para cadastrar cartões com nome, limite, dia de vencimento e fatura atual.
+- A estrutura é repetível: a página renderiza um componente por cartão (`CartaoItemComponent`); o cadastro começa por um cartão e permite incluir outros.
+- Resumo no topo: limite total, fatura total estimada e limite disponível. A fatura estimada soma a fatura atual às parcelas mensais arredondadas para centavos; o limite comprometido soma a fatura atual ao valor total das compras parceladas.
+- Compras parceladas podem ser adicionadas com descrição, valor total e número de parcelas, e removidas com confirmação. Os dados do cartão podem ser atualizados; a remoção de cartões e a ação de limpar tudo também pedem confirmação.
+- Cada cartão mostra indicadores de fatura estimada e limite comprometido. A tela atual não expõe operações sobre gastos individuais, embora o modelo e a persistência ainda mantenham esses dados.
+- Validações: nome obrigatório (até 80 caracteres), limite &gt; 0, vencimento inteiro de 1 a 31, fatura ≥ 0; compras exigem descrição, valor total &gt; 0 e número inteiro de parcelas &gt; 0.
+- Persistência em `localStorage` (`cartoes-credito:v1`) com validação do JSON; dados inválidos são ignorados.
 
 ### Cabeçalho
 
@@ -169,7 +230,15 @@ interface EstadoPlanilha {
 
 | Arquivo | Responsabilidade |
 |---------|------------------|
-| `planilha-financeira/src/app/app.component.ts` | Shell standalone que monta a página da planilha |
+| `planilha-financeira/src/app/app.component.ts` | Shell standalone com menu e `RouterOutlet` |
+| `planilha-financeira/src/app/app.routes.ts` | Rotas lazy-loaded da planilha e dos cartões |
+| `planilha-financeira/src/app/shared/components/menu-principal/` | Navegação entre as duas ferramentas |
+| `planilha-financeira/src/app/features/cartoes/pages/cartoes-page.component.ts` | Página de cadastro, resumo e coordenação dos cartões |
+| `planilha-financeira/src/app/features/cartoes/components/cartao-item/` | Cartão individual (dados, compras parceladas e ações) |
+| `planilha-financeira/src/app/features/cartoes/domain/cartao.model.ts` | Modelos de cartão, gasto, compra parcelada e estado persistido |
+| `planilha-financeira/src/app/features/cartoes/domain/cartao-calculos.ts` | Validações e totais puros |
+| `planilha-financeira/src/app/features/cartoes/data-access/cartoes.facade.ts` | Estado, regras e persistência dos cartões |
+| `planilha-financeira/src/app/features/cartoes/data-access/cartoes-storage.service.ts` | Leitura/gravação e validação em `localStorage` |
 | `planilha-financeira/src/app/features/planilha/pages/planilha-page.component.ts` | Estado da tela, ações, edição e coordenação de persistência |
 | `planilha-financeira/src/app/features/planilha/pages/planilha-page.component.html` | Cabeçalho, resumo financeiro e composição dos componentes |
 | `planilha-financeira/src/app/features/planilha/pages/styles/` | Estilos da página divididos por área e responsividade |
@@ -211,6 +280,7 @@ Registre aqui cada feature ou ajuste relevante (mais recente no topo).
 
 | Data | Tipo | Descrição | Arquivos principais |
 |------|------|-----------|---------------------|
+| 2026-12-06 | Feature | Página de cartões de crédito (limite, vencimento, fatura projetada e compras parceladas) com cadastro repetível e menu entre Planilha e Cartões | `src/app/features/cartoes/`, `src/app/shared/components/menu-principal/`, `app.routes.ts`, `app.component.*`, `README.md`, `CONTEXTO.md` |
 | 2026-11-14 | Testes/Docs | Ampliação da suíte para 103 testes; cobertura registrada em 99,4% de instruções, 95,37% de ramificações, 100% de funções e 99,38% de linhas; definição de mínimo de 90% por métrica e testes em pt-BR | `planilha-financeira/docs/padroes-de-testes.md`, `src/app/**/*.spec.ts`, `planilha-financeira/README.md`, `CONTEXTO.md` |
 | 2026-11-14 | Docs | Criação da documentação de arquitetura com camadas, responsabilidades, fluxos de dados, persistência, CSV e gráfico | `planilha-financeira/docs/arquitetura.md`, `planilha-financeira/README.md`, `CONTEXTO.md` |
 | 2026-11-14 | Docs | README e contexto técnico alinhados às funcionalidades atuais e às validações dos formulários e CSV; correção da regra de edição da data/hora | `planilha-financeira/README.md`, `CONTEXTO.md` |
@@ -245,7 +315,7 @@ Registre aqui cada feature ou ajuste relevante (mais recente no topo).
 
 ## Checklist do agente (ao finalizar uma tarefa)
 
-- [x] Código compila e testes passam (`npm test` em `planilha-financeira/`)
+- [ ] Código compila e testes passam (`npm test` em `planilha-financeira/`)
 - [x] **Histórico de funcionalidades** atualizado com data e resumo
 - [x] **Funcionalidades atuais** / **Arquivos-chave** revisados se o comportamento mudou
 - [x] Ler `planilha-financeira/docs/padroes-de-testes.md`; confirmar idioma pt-BR e cobertura mínima de 90% em cada métrica

@@ -4,19 +4,23 @@ Este documento descreve como o Planejador de Finanças está organizado hoje e c
 
 ## Visão geral
 
-A aplicação é uma SPA Angular 19 baseada em componentes standalone. O ponto de entrada registra o locale `pt-BR`, configura `LOCALE_ID` e `DEFAULT_CURRENCY_CODE` como `BRL` e monta o componente raiz. O roteador carrega a página inicial da planilha sob demanda.
+A aplicação é uma SPA Angular 19 baseada em componentes standalone. O ponto de entrada registra o locale `pt-BR`, configura `LOCALE_ID` e `DEFAULT_CURRENCY_CODE` como `BRL` e monta o componente raiz. O shell exibe o menu das ferramentas e o roteador carrega a planilha ou os cartões sob demanda.
 
 ```text
 main.ts
   └── AppComponent
+        ├── MenuPrincipalComponent (Planilha e Cartões)
         └── RouterOutlet
-              └── PlanilhaPageComponent (rota inicial lazy-loaded)
-                    ├── PlanilhaFacade (estado e regras de aplicação)
-                    ├── LancamentoCategoriaComponent (entradas, economias e saídas)
-                    └── GraficoCategoriasComponent (Chart.js)
+              ├── PlanilhaPageComponent (rota inicial lazy-loaded)
+              │     ├── PlanilhaFacade
+              │     ├── LancamentoCategoriaComponent
+              │     └── GraficoCategoriasComponent
+              └── CartoesPageComponent (rota /cartoes lazy-loaded)
+                    ├── CartoesFacade
+                    └── CartaoItemComponent (um cartão por instância, repetível)
 ```
 
-O `PlanilhaFacade`, fornecido pela página, coordena estado, persistência e regras de aplicação; a página trata eventos de interface, diálogos e operações de arquivo. `PlanilhaStorageService` e `PlanilhaCsvService` isolam persistência e CSV; funções puras de domínio calculam totais e dados do gráfico.
+O `PlanilhaFacade` e o `CartoesFacade`, fornecidos pelas respectivas páginas, coordenam estado, persistência e regras de aplicação; as páginas tratam eventos de interface e diálogos. Serviços de armazenamento isolam o `localStorage`; funções puras de domínio calculam totais.
 
 ## Referência do código
 
@@ -36,15 +40,20 @@ git diff 5c1042c671b9429cce81f27ca958a5aeda3d128e..HEAD -- planilha-financeira/s
 | Área | Responsabilidade |
 |---|---|
 | `src/main.ts` e `src/app/app.config.ts` | Inicialização Angular, locale e configurações globais |
-| `src/app/app.routes.ts` e `src/app/app.config.ts` | Rota inicial lazy-loaded, fallback e configuração global do roteador |
-| `src/app/app.component.ts` | Componente raiz; disponibiliza o `RouterOutlet` |
+| `src/app/app.routes.ts` e `src/app/app.config.ts` | Rotas lazy-loaded da planilha e dos cartões, fallback e configuração global do roteador |
+| `src/app/app.component.ts` | Componente raiz; menu das ferramentas e `RouterOutlet` |
+| `src/app/shared/components/menu-principal/` | Navegação entre Planilha e Cartões |
 | `src/app/features/planilha/pages/` | Eventos e estado transitório da interface, diálogos, operações de arquivo e composição dos componentes |
 | `src/app/features/planilha/data-access/planilha.facade.ts` | Estado da planilha, regras de aplicação, cálculos derivados e coordenação da persistência |
 | `src/app/features/planilha/components/lancamento-categoria/` | Formulário e lista reutilizados para cada tipo de lançamento; mantém valores transitórios do formulário e emite eventos para a página |
 | `src/app/features/planilha/components/grafico-categorias/` | Apresentação do gráfico Chart.js e ciclo de vida da instância |
 | `src/app/features/planilha/domain/` | Modelos e cálculos independentes da interface, como totais e agrupamento de categorias |
 | `src/app/features/planilha/data-access/` | Leitura/gravação no `localStorage` e serialização, parsing e validação de CSV |
-| `src/app/shared/` | Diretiva de entrada monetária e pipes reutilizáveis de moeda e data/hora |
+| `src/app/features/cartoes/pages/` | Cadastro de cartões, resumo de limites/faturas e composição da lista repetível de compras parceladas |
+| `src/app/features/cartoes/components/cartao-item/` | Cartão individual: dados, compras parceladas e emissão de ações para a página |
+| `src/app/features/cartoes/domain/` | Modelos e cálculos puros de limite, fatura, vencimento e compras parceladas |
+| `src/app/features/cartoes/data-access/` | Fachada e persistência isolada em `localStorage` (`cartoes-credito:v1`) |
+| `src/app/shared/` | Menu, diretiva de entrada monetária e pipes reutilizáveis de moeda e data/hora |
 
 Os estilos da tela ficam em `pages/styles/`; cada componente mantém seus próprios estilos e folha responsiva quando aplicável.
 

@@ -1,0 +1,15 @@
+.layout-aplicacao {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.conteudo-aplicacao {
+  min-width: 0;
+}
+
+@media (max-width: 768px) {
+  .layout-aplicacao {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

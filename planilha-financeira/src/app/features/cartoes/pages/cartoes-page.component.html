@@ -1,0 +1,162 @@
+<main class="app">
+  <header class="header">
+    <h1 class="titulo-pagina">{{ tituloPagina }}</h1>
+    <p class="info-csv">
+      Cadastre seus cartões com limite, vencimento, fatura e compras parceladas. Você pode começar com um
+      cartão e incluir outros depois.
+    </p>
+    <div class="resumo-cartoes" role="group" aria-label="Resumo dos cartões">
+      <p>
+        Limite total:
+        <strong>{{ limiteTotal | brl }}</strong>
+      </p>
+      <p>
+        Fatura total:
+        <strong>{{ faturaTotal | brl }}</strong>
+      </p>
+      <p class="saldo" [class]="classeLimiteDisponivel">
+        Limite disponível:
+        <strong>{{ limiteDisponivelTotal | brl }}</strong>
+      </p>
+    </div>
+    <div class="acoes-planilha" role="group" aria-label="Ações dos cartões">
+      <button
+        type="button"
+        class="btn-limpar-tudo"
+        (click)="limparTudo()"
+        [disabled]="cartoes.length === 0"
+      >
+        Limpar tudo
+      </button>
+    </div>
+  </header>
+
+  <dialog
+    *ngIf="erroPersistencia"
+    #modalAviso
+    class="modal-aviso"
+    role="alertdialog"
+    aria-labelledby="modal-aviso-titulo"
+    aria-describedby="modal-aviso-mensagem"
+    (close)="fecharAvisos()"
+  >
+    <h2 id="modal-aviso-titulo">Aviso</h2>
+    <div id="modal-aviso-mensagem">
+      <div class="mensagem-erro mensagem-erro-persistencia">
+        <span class="mensagem-erro-icone" aria-hidden="true">!</span>
+        <span>{{ erroPersistencia }}</span>
+      </div>
+    </div>
+    <button type="button" class="btn-fechar-aviso" (click)="fecharAvisos()" autofocus>
+      Fechar
+    </button>
+  </dialog>
+
+  <dialog
+    *ngIf="mensagemConfirmacao"
+    #modalConfirmacao
+    class="modal-confirmacao"
+    role="alertdialog"
+    aria-modal="true"
+    aria-labelledby="modal-confirmacao-titulo"
+    aria-describedby="modal-confirmacao-mensagem"
+    (close)="cancelarConfirmacao()"
+  >
+    <h2 id="modal-confirmacao-titulo">Confirmar ação</h2>
+    <p id="modal-confirmacao-mensagem">{{ mensagemConfirmacao }}</p>
+    <div class="acoes-confirmacao">
+      <button
+        type="button"
+        class="btn-cancelar-confirmacao"
+        (click)="cancelarConfirmacao()"
+        autofocus
+      >
+        Cancelar
+      </button>
+      <button type="button" class="btn-confirmar-confirmacao" (click)="confirmarAcao()">
+        Confirmar
+      </button>
+    </div>
+  </dialog>
+
+  <section class="cadastro-cartao" aria-labelledby="cadastro-cartao-titulo">
+    <h2 id="cadastro-cartao-titulo">Cadastrar cartão</h2>
+    <form class="formulario-cadastro" (ngSubmit)="cadastrarCartao()">
+      <div class="campo-cadastro campo-nome">
+        <label for="novo-nome-cartao">Nome do cartão</label>
+        <input
+          id="novo-nome-cartao"
+          type="text"
+          name="nomeNovo"
+          [(ngModel)]="nomeNovo"
+          [maxlength]="nomeMaximo"
+          placeholder="Ex.: Nubank"
+          required
+        />
+      </div>
+
+      <div class="campo-cadastro">
+        <label for="novo-limite-cartao">Limite</label>
+        <input
+          id="novo-limite-cartao"
+          type="text"
+          name="limiteNovo"
+          appBrlCurrency
+          [(ngModel)]="limiteNovo"
+          placeholder="R$ 0,00"
+          inputmode="numeric"
+          required
+        />
+      </div>
+
+      <div class="campo-cadastro">
+        <label for="novo-vencimento-cartao">Dia de vencimento</label>
+        <input
+          id="novo-vencimento-cartao"
+          type="number"
+          name="diaVencimentoNovo"
+          [(ngModel)]="diaVencimentoNovo"
+          min="1"
+          max="31"
+          step="1"
+          required
+        />
+      </div>
+
+      <div class="campo-cadastro">
+        <label for="nova-fatura-cartao">Valor da fatura</label>
+        <input
+          id="nova-fatura-cartao"
+          type="text"
+          name="faturaNova"
+          appBrlCurrency
+          [(ngModel)]="faturaNova"
+          placeholder="R$ 0,00"
+          inputmode="numeric"
+          required
+        />
+      </div>
+
+      <button type="submit" [disabled]="!podeCadastrar">Adicionar cartão</button>
+    </form>
+  </section>
+
+  <p class="vazio-cartoes" *ngIf="cartoes.length === 0">
+    Nenhum cartão cadastrado ainda. Comece pelo primeiro cartão acima.
+  </p>
+
+  <div class="colunas">
+    <app-cartao-item
+      *ngFor="let cartao of cartoes; trackBy: trackByCartao"
+      [cartao]="cartao"
+      [limiteDisponivel]="limiteDisponivelDoCartao(cartao)"
+      [classeLimite]="classeLimiteDoCartao(cartao)"
+      [limiteComprometido]="limiteComprometidoDoCartao(cartao)"
+      [faturaProjetada]="faturaProjetadaDoCartao(cartao)"
+      (atualizarCartao)="atualizarCartao(cartao.id, $event)"
+      (removerCartao)="removerCartao(cartao)"
+      (adicionarCompra)="adicionarCompra(cartao.id, $event)"
+      (removerCompra)="removerCompra(cartao.id, $event)"
+    ></app-cartao-item>
+  </div>
+</main>

@@ -8,5 +8,12 @@ export const routes: Routes = [
         (module) => module.PlanilhaPageComponent,
       ),
   },
+  {
+    path: 'cartoes',
+    loadComponent: () =>
+      import('./features/cartoes/pages/cartoes-page.component').then(
+        (module) => module.CartoesPageComponent,
+      ),
+  },
   { path: '**', redirectTo: '' },
 ];

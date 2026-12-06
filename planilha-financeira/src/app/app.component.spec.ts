@@ -3,6 +3,7 @@ import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { AppComponent } from './app.component';
 import { routes } from './app.routes';
+import { CartoesPageComponent } from './features/cartoes/pages/cartoes-page.component';
 import { PlanilhaPageComponent } from './features/planilha/pages/planilha-page.component';
 
 describe('Aplicação principal', () => {
@@ -16,6 +17,7 @@ describe('Aplicação principal', () => {
     fixture.detectChanges();
     expect(fixture.componentInstance).toBeTruthy();
     expect(fixture.nativeElement.querySelector('router-outlet')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('app-menu-principal')).toBeTruthy();
   });
 
   it('carrega a planilha ao acessar a rota inicial', async () => {
@@ -25,6 +27,17 @@ describe('Aplicação principal', () => {
 
     const harness = await RouterTestingHarness.create();
     const page = await harness.navigateByUrl('/', PlanilhaPageComponent);
+
+    expect(page).toBeTruthy();
+  });
+
+  it('carrega a página de cartões na rota correspondente', async () => {
+    await TestBed.configureTestingModule({
+      providers: [provideRouter(routes)],
+    }).compileComponents();
+
+    const harness = await RouterTestingHarness.create();
+    const page = await harness.navigateByUrl('/cartoes', CartoesPageComponent);
 
     expect(page).toBeTruthy();
   });

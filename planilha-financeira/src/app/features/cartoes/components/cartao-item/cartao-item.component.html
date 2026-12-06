@@ -1,0 +1,192 @@
+<section class="coluna coluna-cartao" [attr.aria-labelledby]="'cartao-titulo-' + cartao.id">
+  <div class="cartao-cabecalho">
+    <h2 [id]="'cartao-titulo-' + cartao.id">{{ cartao.nome }}</h2>
+    <button
+      type="button"
+      class="remover"
+      (click)="removerCartao.emit()"
+      [attr.aria-label]="'Remover cartão ' + cartao.nome"
+    >
+      ×
+    </button>
+  </div>
+
+  <dl class="cartao-resumo">
+    <div>
+      <dt>Limite</dt>
+      <dd>{{ cartao.limite | brl }}</dd>
+    </div>
+    <div>
+      <dt>Vencimento</dt>
+      <dd>Dia {{ cartao.diaVencimento }}</dd>
+    </div>
+    <div>
+      <dt>Fatura estimada</dt>
+      <dd>{{ faturaProjetada | brl }}</dd>
+    </div>
+    <div>
+      <dt>Limite disponível</dt>
+      <dd [class]="classeLimite">{{ limiteDisponivel | brl }}</dd>
+    </div>
+  </dl>
+
+  <div class="indicadores-cartao" aria-label="Utilização do cartão">
+    <div class="indicador-uso">
+      <div class="indicador-cabecalho">
+        <span>Fatura estimada (com parcela do mês)</span>
+        <strong>{{ faturaProjetada | brl }} · {{ percentualFatura }}%</strong>
+      </div>
+      <div
+        class="barra-uso barra-fatura"
+        role="progressbar"
+        [attr.aria-label]="'Fatura estimada: ' + (faturaProjetada | brl)"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        [attr.aria-valuenow]="larguraBarraFatura"
+        [attr.aria-valuetext]="percentualFatura + '% do limite'"
+      >
+        <span [class]="classeBarraFatura" [style.width.%]="larguraBarraFatura"></span>
+      </div>
+    </div>
+    <div class="indicador-uso">
+      <div class="indicador-cabecalho">
+        <span>Limite comprometido</span>
+        <strong>{{ limiteComprometido | brl }} · {{ percentualLimite }}%</strong>
+      </div>
+      <div
+        class="barra-uso barra-limite"
+        role="progressbar"
+        [attr.aria-label]="'Limite comprometido: ' + (limiteComprometido | brl)"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        [attr.aria-valuenow]="larguraBarraLimite"
+        [attr.aria-valuetext]="percentualLimite + '% do limite'"
+      >
+        <span [class]="classeBarraLimite" [style.width.%]="larguraBarraLimite"></span>
+      </div>
+    </div>
+  </div>
+
+  <form class="formulario formulario-cartao" (ngSubmit)="aoSalvarCartao()">
+    <div class="campo-formulario campo-amplo">
+      <label [for]="'nome-cartao-' + cartao.id">Nome do cartão</label>
+      <input
+        [id]="'nome-cartao-' + cartao.id"
+        type="text"
+        name="nome"
+        [(ngModel)]="nome"
+        [maxlength]="nomeMaximo"
+        required
+      />
+    </div>
+
+    <div class="campo-formulario">
+      <label [for]="'limite-cartao-' + cartao.id">Limite</label>
+      <input
+        [id]="'limite-cartao-' + cartao.id"
+        type="text"
+        name="limite"
+        appBrlCurrency
+        [(ngModel)]="limite"
+        placeholder="R$ 0,00"
+        inputmode="numeric"
+        required
+      />
+    </div>
+
+    <div class="campo-formulario">
+      <label [for]="'vencimento-cartao-' + cartao.id">Dia de vencimento</label>
+      <input
+        [id]="'vencimento-cartao-' + cartao.id"
+        type="number"
+        name="diaVencimento"
+        [(ngModel)]="diaVencimento"
+        min="1"
+        max="31"
+        step="1"
+        required
+      />
+    </div>
+
+    <div class="campo-formulario">
+      <label [for]="'fatura-cartao-' + cartao.id">Fatura atual (antes das parcelas)</label>
+      <input
+        [id]="'fatura-cartao-' + cartao.id"
+        type="text"
+        name="valorFatura"
+        appBrlCurrency
+        [(ngModel)]="valorFatura"
+        placeholder="R$ 0,00"
+        inputmode="numeric"
+        required
+      />
+    </div>
+
+    <button type="submit" [disabled]="!podeSalvarCartao">Salvar dados do cartão</button>
+  </form>
+
+  <h3>Compras parceladas</h3>
+  <form class="formulario formulario-compra" (ngSubmit)="aoAdicionarCompra()">
+    <div class="campo-formulario">
+      <label [for]="'compra-desc-' + cartao.id">Descrição</label>
+      <input
+        [id]="'compra-desc-' + cartao.id"
+        type="text"
+        name="descricaoCompra"
+        [(ngModel)]="descricaoNovaCompra"
+        placeholder="Ex.: Notebook"
+        required
+      />
+    </div>
+
+    <div class="campo-formulario">
+      <label [for]="'compra-valor-' + cartao.id">Valor total</label>
+      <input
+        [id]="'compra-valor-' + cartao.id"
+        type="text"
+        name="valorTotalCompra"
+        appBrlCurrency
+        [(ngModel)]="valorTotalNovaCompra"
+        placeholder="R$ 0,00"
+        inputmode="numeric"
+        required
+      />
+    </div>
+
+    <div class="campo-formulario">
+      <label [for]="'compra-parcelas-' + cartao.id">Parcelas</label>
+      <input
+        [id]="'compra-parcelas-' + cartao.id"
+        type="number"
+        name="parcelasCompra"
+        [(ngModel)]="parcelasNovaCompra"
+        min="1"
+        step="1"
+        required
+      />
+    </div>
+
+    <button type="submit" [disabled]="!podeAdicionarCompra">Cadastrar compra</button>
+  </form>
+
+  <ul class="lista lista-compras" *ngIf="cartao.compras.length > 0; else comprasVazias">
+    <li class="item item-compra" *ngFor="let compra of cartao.compras; trackBy: trackByCompra">
+      <div class="detalhe-compra">
+        <span class="item-descricao">{{ compra.descricao }}</span>
+        <span>{{ compra.valorTotal | brl }} em {{ compra.parcelas }}x</span>
+        <small>Parcela mensal estimada: {{ (compra.valorTotal / compra.parcelas) | brl }}</small>
+      </div>
+      <button
+        type="button"
+        class="remover"
+        (click)="removerCompra.emit(compra)"
+        [attr.aria-label]="'Remover compra: ' + compra.descricao"
+      >
+        ×
+      </button>
+    </li>
+  </ul>
+  <ng-template #comprasVazias>
+    <p class="vazio">Nenhuma compra parcelada registrada neste cartão.</p>
+  </ng-template>
+</section>
