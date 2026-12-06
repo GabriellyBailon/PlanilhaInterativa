@@ -144,6 +144,26 @@
   font-size: 0.9375rem;
 }
 
+.item-identificacao {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.item-origem {
+  flex-shrink: 0;
+  padding: 0.125rem 0.4rem;
+  border-radius: 999px;
+  background: var(--color-primary-surface);
+  color: var(--color-primary-hover);
+  font-size: 0.7rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 @media (max-width: 768px) {
   .item-descricao {
     font-size: 0.875rem;

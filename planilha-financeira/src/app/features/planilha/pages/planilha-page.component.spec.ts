@@ -101,6 +101,19 @@ describe('Página da planilha financeira', () => {
     ).toContain('Salário atualizado');
   });
 
+  it('exibe ao lado da descrição a página de origem do lançamento', () => {
+    const fixture = TestBed.createComponent(PlanilhaPageComponent);
+    fixture.componentInstance.saidas = [
+      { id: 1, descricao: 'Fatura - Nubank', valor: 150, origem: 'cartoes' },
+      { id: 2, descricao: 'Parcela - Banco', valor: 100, origem: 'emprestimos' },
+    ];
+    fixture.detectChanges();
+
+    const origens = fixture.nativeElement.querySelectorAll('.coluna-saida .item-origem');
+    expect(origens[0].textContent).toContain('Adicionado de Cartões');
+    expect(origens[1].textContent).toContain('Adicionado de Empréstimos');
+  });
+
   it('exibe um aviso quando não é possível salvar as alterações', () => {
     const fixture = TestBed.createComponent(PlanilhaPageComponent);
     const app = fixture.componentInstance;

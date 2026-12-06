@@ -9,6 +9,7 @@ import {
   EdicaoAtiva,
   LancamentoPersistido,
   NovoLancamento,
+  OrigemLancamento,
   PaletaGrafico,
   TipoLancamento,
 } from '../domain/planilha.model';
@@ -162,14 +163,18 @@ export class PlanilhaFacade {
     this.persistir();
   }
 
-  adicionarLancamento(tipo: TipoLancamento, novo: NovoLancamento): void {
+  adicionarLancamento(
+    tipo: TipoLancamento,
+    novo: NovoLancamento,
+    origem?: OrigemLancamento,
+  ): void {
     if (!this.podeAdicionar(novo.descricao, novo.valor)) {
       return;
     }
 
     this.atribuirLista(tipo, [
       ...this.obterLista(tipo),
-      this.novoLancamento(novo.descricao, novo.valor),
+      this.novoLancamento(novo.descricao, novo.valor, origem),
     ]);
     this.persistir();
   }
@@ -315,12 +320,17 @@ export class PlanilhaFacade {
     return Number.isFinite(numero) && numero >= 0 ? numero : 0;
   }
 
-  private novoLancamento(descricao: string, valor: unknown): LancamentoPersistido {
+  private novoLancamento(
+    descricao: string,
+    valor: unknown,
+    origem?: OrigemLancamento,
+  ): LancamentoPersistido {
     return {
       id: this.nextId++,
       descricao: descricao.trim(),
       valor: this.asNumero(valor),
       criadoEm: new Date().toISOString(),
+      ...(origem ? { origem } : {}),
     };
   }
 

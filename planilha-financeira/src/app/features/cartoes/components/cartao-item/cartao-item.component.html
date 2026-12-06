@@ -71,6 +71,14 @@
       </div>
     </div>
   </div>
+  <button
+    type="button"
+    class="btn-adicionar-fatura"
+    (click)="adicionarFatura.emit()"
+    [disabled]="faturaProjetada <= 0"
+  >
+    Adicionar fatura à planilha
+  </button>
 
   <form class="formulario formulario-cartao" (ngSubmit)="aoSalvarCartao()">
     <div class="campo-formulario campo-amplo">

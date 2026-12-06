@@ -221,6 +221,10 @@
       (atualizar)="atualizarEmprestimo(emprestimo.id, $event)"
       (remover)="removerEmprestimo(emprestimo)"
       (pagarParcela)="pagarParcela(emprestimo)"
+      (adicionarParcela)="adicionarParcela(emprestimo)"
     ></app-emprestimo-item>
   </section>
+  <p *ngIf="mensagemPlanilha" class="status-planilha" role="status" aria-live="polite">
+    {{ mensagemPlanilha }}
+  </p>
 </main>

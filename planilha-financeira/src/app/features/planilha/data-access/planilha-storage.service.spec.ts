@@ -180,6 +180,68 @@ describe('Armazenamento da planilha', () => {
     expect(entrada?.criadoEm).toBeUndefined();
   });
 
+  it('persiste origens válidas de lançamentos e rejeita origens desconhecidas', () => {
+    localStorage.setItem(
+      'planilha-financeira:v1',
+      JSON.stringify({
+        entradas: [],
+        saidas: [
+          { id: 1, descricao: 'Fatura - Nubank', valor: 150, origem: 'cartoes' },
+          { id: 2, descricao: 'Parcela - Banco', valor: 100, origem: 'emprestimos' },
+        ],
+        economias: [],
+        nextId: 3,
+      }),
+    );
+    expect(service.carregar()?.saidas.map(({ origem }) => origem)).toEqual([
+      'cartoes',
+      'emprestimos',
+    ]);
+
+    localStorage.setItem(
+      'planilha-financeira:v1',
+      JSON.stringify({
+        entradas: [],
+        saidas: [{ id: 1, descricao: 'Item', valor: 10, origem: 'desconhecida' }],
+        economias: [],
+        nextId: 2,
+      }),
+    );
+    expect(service.carregar()).toBeNull();
+  });
+
+  it('coloca a parcela ou fatura mais recente no topo sem substituir dados existentes', () => {
+    service.salvar({
+      entradas: [{ id: 2, descricao: 'Salário', valor: 3000 }],
+      saidas: [{ id: 4, descricao: 'Aluguel', valor: 1000 }],
+      economias: [{ id: 3, descricao: 'Reserva', valor: 200 }],
+      nextId: 5,
+      nomePagina: 'Dezembro',
+    });
+
+    expect(
+      service.adicionarSaida(
+        { descricao: 'Parcela - Banco', valor: 120 },
+        'emprestimos',
+      ),
+    ).toBeTrue();
+
+    const estado = service.carregar();
+    expect(estado?.saidas).toEqual([
+      jasmine.objectContaining({
+        id: 5,
+        descricao: 'Parcela - Banco',
+        valor: 120,
+        origem: 'emprestimos',
+      }),
+      { id: 4, descricao: 'Aluguel', valor: 1000 },
+    ]);
+    expect(estado?.entradas).toEqual([{ id: 2, descricao: 'Salário', valor: 3000 }]);
+    expect(estado?.economias).toEqual([{ id: 3, descricao: 'Reserva', valor: 200 }]);
+    expect(estado?.nomePagina).toBe('Dezembro');
+    expect(estado?.nextId).toBe(6);
+  });
+
   it('rejeita listas com lançamentos inválidos', () => {
     localStorage.setItem(
       'planilha-financeira:v1',

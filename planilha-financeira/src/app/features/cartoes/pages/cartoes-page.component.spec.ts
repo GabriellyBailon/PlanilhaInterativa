@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { CartoesPageComponent } from './cartoes-page.component';
 import { CartoesFacade } from '../data-access/cartoes.facade';
 import { CartaoCredito } from '../domain/cartao.model';
+import { PlanilhaStorageService } from '../../planilha/data-access/planilha-storage.service';
 
 describe('Página de cartões de crédito', () => {
   const cartao: CartaoCredito = {
@@ -142,6 +143,26 @@ describe('Página de cartões de crédito', () => {
     expect(pagina.mensagemConfirmacao).toContain('Notebook');
     pagina.confirmarAcao();
     expect(pagina.cartoes[0].compras).toEqual([]);
+  });
+
+  it('adiciona a fatura projetada do cartão como saída identificada na planilha', () => {
+    const fixture = TestBed.createComponent(CartoesPageComponent);
+    const pagina = fixture.componentInstance;
+    pagina.cartoes = [structuredClone(cartao)];
+    fixture.detectChanges();
+
+    const botao = fixture.nativeElement.querySelector(
+      '.btn-adicionar-fatura',
+    ) as HTMLButtonElement;
+    expect(botao.disabled).toBeFalse();
+    botao.click();
+    fixture.detectChanges();
+
+    const saida = TestBed.inject(PlanilhaStorageService).carregar()?.saidas[0];
+    expect(saida?.descricao).toBe('Fatura - Nubank');
+    expect(saida?.valor).toBe(pagina.faturaProjetadaDoCartao(pagina.cartoes[0]));
+    expect(saida?.origem).toBe('cartoes');
+    expect(pagina.mensagemPlanilha).toBe('Fatura de Nubank adicionada à planilha.');
   });
 
   it('pede confirmação para remover cartão e limpar tudo', () => {

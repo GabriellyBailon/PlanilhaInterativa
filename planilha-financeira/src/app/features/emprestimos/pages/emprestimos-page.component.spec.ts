@@ -4,6 +4,7 @@ import { By } from '@angular/platform-browser';
 import { EmprestimoItemComponent } from '../components/emprestimo-item/emprestimo-item.component';
 import { EmprestimosPageComponent } from './emprestimos-page.component';
 import { EMPRESTIMOS_STORAGE_KEY } from '../data-access/emprestimos-storage.service';
+import { PlanilhaStorageService } from '../../planilha/data-access/planilha-storage.service';
 
 describe('Página de empréstimos', () => {
   let fixture: ComponentFixture<EmprestimosPageComponent>;
@@ -68,6 +69,34 @@ describe('Página de empréstimos', () => {
     expect(fixture.nativeElement.textContent).toContain('Banco');
     expect(JSON.parse(localStorage.getItem(EMPRESTIMOS_STORAGE_KEY) ?? '{}').emprestimos.length)
       .toBe(1);
+  });
+
+  it('adiciona uma parcela em aberto como saída identificada na planilha', () => {
+    pagina.emprestimos = [
+      {
+        id: 1,
+        credor: 'Banco',
+        valorContratado: 1000,
+        valorParcela: 120,
+        parcelas: 10,
+        parcelasPagas: 2,
+        diaVencimento: 15,
+      },
+    ];
+    fixture.detectChanges();
+
+    const botao = fixture.nativeElement.querySelector(
+      '.adicionar-parcela',
+    ) as HTMLButtonElement;
+    expect(botao.disabled).toBeFalse();
+    botao.click();
+    fixture.detectChanges();
+
+    const saida = TestBed.inject(PlanilhaStorageService).carregar()?.saidas[0];
+    expect(saida?.descricao).toBe('Parcela - Banco');
+    expect(saida?.valor).toBe(120);
+    expect(saida?.origem).toBe('emprestimos');
+    expect(pagina.mensagemPlanilha).toBe('Parcela de Banco adicionada à planilha.');
   });
 
   it('só exibe os campos de edição após selecionar editar registro', () => {

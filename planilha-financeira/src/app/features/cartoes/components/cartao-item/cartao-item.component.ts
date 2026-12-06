@@ -49,6 +49,7 @@ export class CartaoItemComponent implements OnChanges {
   @Output() removerCartao = new EventEmitter<void>();
   @Output() adicionarCompra = new EventEmitter<NovaCompraCartao>();
   @Output() removerCompra = new EventEmitter<CompraCartao>();
+  @Output() adicionarFatura = new EventEmitter<void>();
 
   readonly nomeMaximo = NOME_CARTAO_MAXIMO;
 

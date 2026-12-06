@@ -104,6 +104,10 @@
   background: var(--color-success);
 }
 
+.acoes-principais .adicionar-parcela {
+  background: var(--color-primary);
+}
+
 .acoes-principais button:disabled {
   opacity: 0.5;
   cursor: not-allowed;

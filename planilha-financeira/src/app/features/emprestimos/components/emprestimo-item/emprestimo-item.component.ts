@@ -57,6 +57,7 @@ export class EmprestimoItemComponent implements OnChanges {
   @Output() atualizar = new EventEmitter<NovoEmprestimo>();
   @Output() remover = new EventEmitter<void>();
   @Output() pagarParcela = new EventEmitter<void>();
+  @Output() adicionarParcela = new EventEmitter<void>();
 
   readonly credorMaximo = CREDOR_MAXIMO;
   credor = '';

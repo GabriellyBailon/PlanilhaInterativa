@@ -2,6 +2,8 @@ import { Injectable } from '@angular/core';
 import {
   EstadoPlanilha,
   LancamentoPersistido,
+  OrigemLancamento,
+  NovoLancamento,
 } from '../domain/planilha.model';
 
 export type {
@@ -42,6 +44,44 @@ export class PlanilhaStorageService {
     } catch {
       return false;
     }
+  }
+
+  adicionarSaida(novo: NovoLancamento, origem: OrigemLancamento): boolean {
+    if (!novo.descricao.trim() || !Number.isFinite(novo.valor) || novo.valor <= 0) {
+      return false;
+    }
+
+    let estado = this.carregar();
+    if (!estado) {
+      try {
+        if (typeof localStorage === 'undefined' || localStorage.getItem(STORAGE_KEY) !== null) {
+          return false;
+        }
+      } catch {
+        return false;
+      }
+
+      estado = {
+        entradas: [],
+        saidas: [],
+        economias: [],
+        nextId: 1,
+      };
+    }
+
+    const saida: LancamentoPersistido = {
+      id: estado.nextId,
+      descricao: novo.descricao.trim(),
+      valor: novo.valor,
+      criadoEm: new Date().toISOString(),
+      origem,
+    };
+
+    return this.salvar({
+      ...estado,
+      saidas: [saida, ...estado.saidas],
+      nextId: estado.nextId + 1,
+    });
   }
 
   private validarEstado(dados: unknown): EstadoPlanilha | null {
@@ -152,12 +192,17 @@ export class PlanilhaStorageService {
       if (registro['criadoEm'] !== undefined && registro['criadoEm'] !== null && !criadoEm) {
         return null;
       }
+      const origem = this.validarOrigem(registro['origem']);
+      if (registro['origem'] !== undefined && registro['origem'] !== null && !origem) {
+        return null;
+      }
 
       lista.push({
         id,
         descricao,
         valor: valorItem,
         ...(criadoEm ? { criadoEm } : {}),
+        ...(origem ? { origem } : {}),
       });
     }
 
@@ -176,5 +221,12 @@ export class PlanilhaStorageService {
       return undefined;
     }
     return valor;
+  }
+
+  private validarOrigem(valor: unknown): OrigemLancamento | undefined {
+    if (valor === 'cartoes' || valor === 'emprestimos') {
+      return valor;
+    }
+    return undefined;
   }
 }

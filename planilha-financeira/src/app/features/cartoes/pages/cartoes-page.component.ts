@@ -13,6 +13,7 @@ import { BrlCurrencyDirective } from '../../../shared/directives/brl-currency.di
 import { BrlPipe } from '../../../shared/pipes/brl.pipe';
 import { CartaoItemComponent } from '../components/cartao-item/cartao-item.component';
 import { CartoesFacade } from '../data-access/cartoes.facade';
+import { PlanilhaStorageService } from '../../planilha/data-access/planilha-storage.service';
 import { cartaoCadastroValido, NOME_CARTAO_MAXIMO } from '../domain/cartao-calculos';
 import {
   CartaoCredito,
@@ -31,7 +32,9 @@ import {
 })
 export class CartoesPageComponent implements OnInit {
   private readonly facade = inject(CartoesFacade);
+  private readonly planilhaStorage = inject(PlanilhaStorageService);
   private readonly changeDetector = inject(ChangeDetectorRef);
+  private erroPlanilhaPersistencia = '';
   private readonly comparadorNomes = new Intl.Collator('pt-BR', {
     sensitivity: 'base',
     numeric: true,
@@ -59,6 +62,7 @@ export class CartoesPageComponent implements OnInit {
   diaVencimentoNovo = 1;
   faturaNova = 0;
   mensagemConfirmacao = '';
+  mensagemPlanilha = '';
   modoVisualizacao: 'grade' | 'lista' = 'grade';
   ordenacaoCartoes: 'nome' | 'fatura' | 'limite' = 'nome';
   cartaoSelecionadoId: number | null = null;
@@ -120,7 +124,7 @@ export class CartoesPageComponent implements OnInit {
   }
 
   get erroPersistencia(): string {
-    return this.facade.erroPersistencia;
+    return this.facade.erroPersistencia || this.erroPlanilhaPersistencia;
   }
 
   get podeCadastrar(): boolean {
@@ -173,6 +177,21 @@ export class CartoesPageComponent implements OnInit {
     this.changeDetector.markForCheck();
   }
 
+  adicionarFatura(cartao: CartaoCredito): void {
+    const salvo = this.planilhaStorage.adicionarSaida(
+      {
+        descricao: `Fatura - ${cartao.nome}`,
+        valor: this.faturaProjetadaDoCartao(cartao),
+      },
+      'cartoes',
+    );
+    this.erroPlanilhaPersistencia = salvo
+      ? ''
+      : 'Não foi possível adicionar a fatura à planilha neste navegador.';
+    this.mensagemPlanilha = salvo ? `Fatura de ${cartao.nome} adicionada à planilha.` : '';
+    this.changeDetector.markForCheck();
+  }
+
   removerCompra(cartaoId: number, compra: CompraCartao): void {
     this.solicitarConfirmacao(
       `Deseja remover a compra ${compra.descricao}? Esta ação não pode ser desfeita.`,
@@ -200,6 +219,7 @@ export class CartoesPageComponent implements OnInit {
 
   fecharAvisos(): void {
     this.facade.erroPersistencia = '';
+    this.erroPlanilhaPersistencia = '';
     this.changeDetector.markForCheck();
   }
 

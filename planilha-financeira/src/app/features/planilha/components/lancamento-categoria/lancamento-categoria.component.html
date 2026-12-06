@@ -36,7 +36,12 @@
       [class.item-editando]="estaEditando(item.id)"
     >
       <ng-container *ngIf="!estaEditando(item.id); else editar">
-        <span class="item-descricao">{{ item.descricao }}</span>
+        <span class="item-identificacao">
+          <span class="item-descricao">{{ item.descricao }}</span>
+          <span *ngIf="item.origem" class="item-origem">
+            {{ item.origem === 'cartoes' ? 'Adicionado de Cartões' : 'Adicionado de Empréstimos' }}
+          </span>
+        </span>
         <span class="valor" [ngClass]="categoria.tipo">{{ item.valor | brl }}</span>
         <time
           class="item-data"

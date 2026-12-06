@@ -210,7 +210,11 @@
       (atualizarCartao)="atualizarCartao(cartao.id, $event)"
       (removerCartao)="removerCartao(cartao)"
       (adicionarCompra)="adicionarCompra(cartao.id, $event)"
+      (adicionarFatura)="adicionarFatura(cartao)"
       (removerCompra)="removerCompra(cartao.id, $event)"
     ></app-cartao-item>
   </div>
+  <p *ngIf="mensagemPlanilha" class="status-planilha" role="status" aria-live="polite">
+    {{ mensagemPlanilha }}
+  </p>
 </main>

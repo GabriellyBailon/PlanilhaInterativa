@@ -122,6 +122,23 @@ describe('Fachada da planilha financeira', () => {
     expect(Date.parse(fachada.entradas[0].criadoEm!)).not.toBeNaN();
   });
 
+  it('marca lançamentos recebidos das páginas de cartões e empréstimos', () => {
+    spyOn(armazenamento, 'salvar').and.returnValue(true);
+
+    fachada.adicionarLancamento(
+      'saida',
+      { descricao: 'Fatura - Nubank', valor: 150 },
+      'cartoes',
+    );
+    fachada.adicionarLancamento(
+      'saida',
+      { descricao: 'Parcela - Banco', valor: 100 },
+      'emprestimos',
+    );
+
+    expect(fachada.saidas.map(({ origem }) => origem)).toEqual(['cartoes', 'emprestimos']);
+  });
+
   it('valida a edição e atualiza somente o lançamento selecionado', () => {
     spyOn(armazenamento, 'salvar').and.returnValue(true);
     fachada.entradas = [

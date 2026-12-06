@@ -1,8 +1,11 @@
+export type OrigemLancamento = 'cartoes' | 'emprestimos';
+
 export interface LancamentoPersistido {
   id: number;
   descricao: string;
   valor: number;
   criadoEm?: string;
+  origem?: OrigemLancamento;
 }
 
 export interface EstadoPlanilha {

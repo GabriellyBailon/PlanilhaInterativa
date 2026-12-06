@@ -13,6 +13,7 @@ import { BrlCurrencyDirective } from '../../../shared/directives/brl-currency.di
 import { BrlPipe } from '../../../shared/pipes/brl.pipe';
 import { EmprestimoItemComponent } from '../components/emprestimo-item/emprestimo-item.component';
 import { EmprestimosFacade } from '../data-access/emprestimos.facade';
+import { PlanilhaStorageService } from '../../planilha/data-access/planilha-storage.service';
 import {
   calcularIof,
   CREDOR_MAXIMO,
@@ -42,7 +43,9 @@ import { Emprestimo, NovoEmprestimo } from '../domain/emprestimo.model';
 })
 export class EmprestimosPageComponent implements OnInit {
   private readonly facade = inject(EmprestimosFacade);
+  private readonly planilhaStorage = inject(PlanilhaStorageService);
   private readonly changeDetector = inject(ChangeDetectorRef);
+  private erroPlanilhaPersistencia = '';
   private readonly comparadorNomes = new Intl.Collator('pt-BR', {
     sensitivity: 'base',
     numeric: true,
@@ -71,6 +74,7 @@ export class EmprestimosPageComponent implements OnInit {
   parcelasPagasNovas = 0;
   diaVencimentoNovo = 1;
   mensagemConfirmacao = '';
+  mensagemPlanilha = '';
   modoVisualizacao: 'grade' | 'lista' = 'grade';
   ordenacao: 'credor' | 'saldo' | 'parcela' | 'contratado' = 'credor';
   emprestimoSelecionadoId: number | null = null;
@@ -132,7 +136,7 @@ export class EmprestimosPageComponent implements OnInit {
   }
 
   get erroPersistencia(): string {
-    return this.facade.erroPersistencia;
+    return this.facade.erroPersistencia || this.erroPlanilhaPersistencia;
   }
 
   get podeCadastrar(): boolean {
@@ -190,6 +194,23 @@ export class EmprestimosPageComponent implements OnInit {
     this.changeDetector.markForCheck();
   }
 
+  adicionarParcela(emprestimo: Emprestimo): void {
+    const salvo = this.planilhaStorage.adicionarSaida(
+      {
+        descricao: `Parcela - ${emprestimo.credor}`,
+        valor: emprestimo.valorParcela,
+      },
+      'emprestimos',
+    );
+    this.erroPlanilhaPersistencia = salvo
+      ? ''
+      : 'Não foi possível adicionar a parcela à planilha neste navegador.';
+    this.mensagemPlanilha = salvo
+      ? `Parcela de ${emprestimo.credor} adicionada à planilha.`
+      : '';
+    this.changeDetector.markForCheck();
+  }
+
   removerEmprestimo(emprestimo: Emprestimo): void {
     this.solicitarConfirmacao(
       `Deseja remover o empréstimo de ${emprestimo.credor}? Esta ação não pode ser desfeita.`,
@@ -217,6 +238,7 @@ export class EmprestimosPageComponent implements OnInit {
 
   fecharAvisos(): void {
     this.facade.erroPersistencia = '';
+    this.erroPlanilhaPersistencia = '';
     this.changeDetector.markForCheck();
   }
 

@@ -349,3 +349,9 @@
     font-size: 0.875rem;
   }
 }
+.status-planilha {
+  margin: 0.75rem 0 0;
+  color: var(--color-success);
+  font-weight: 600;
+}
+
