@@ -1,0 +1,62 @@
+<main class="pagina-saude">
+  <header class="cabecalho-saude">
+    <p class="sobretitulo">Visão geral</p>
+    <h1>Saúde financeira</h1>
+    <p class="introducao">
+      Confira como economias, faturas e parcelas mensais se relacionam com a renda informada na
+      planilha.
+    </p>
+    <div class="resumo-renda">
+      <span>Renda mensal registrada</span>
+      <strong>{{ rendaMensal | brl }}</strong>
+    </div>
+  </header>
+
+  <p *ngIf="rendaMensal <= 0" class="aviso-renda">
+    Para ver os percentuais, adicione sua renda na
+    <a routerLink="/">planilha financeira</a>.
+  </p>
+
+  <section class="secao-checks" aria-labelledby="checks-titulo">
+    <div class="titulo-checks">
+      <h2 id="checks-titulo">Seus indicadores</h2>
+      <p>Referências gerais para ajudar a acompanhar seu orçamento.</p>
+    </div>
+
+    <div class="lista-checks">
+      <article
+        *ngFor="let check of checks"
+        class="check-card"
+        [class.check-adequado]="check.estado === 'adequado'"
+        [class.check-atencao]="check.estado === 'atencao'"
+        [class.check-sem-renda]="check.estado === 'sem-renda'"
+      >
+        <div class="check-cabecalho">
+          <h3>{{ check.titulo }}</h3>
+          <span class="check-status" [attr.data-estado]="check.estado">
+            <span aria-hidden="true">
+              {{ check.estado === 'adequado' ? '✓' : check.estado === 'atencao' ? '!' : '–' }}
+            </span>
+            {{ check.mensagemEstado }}
+          </span>
+        </div>
+        <p class="check-descricao">{{ check.descricao }}</p>
+        <div class="check-valores">
+          <div>
+            <span class="rotulo-valor">Valor mensal</span>
+            <strong>{{ check.valor | brl }}</strong>
+          </div>
+          <div class="percentual-check">
+            <span class="rotulo-valor">Percentual da renda</span>
+            <strong>{{ formatarPercentual(check.percentual) }}</strong>
+          </div>
+        </div>
+        <p class="referencia-check">{{ check.referencia }}</p>
+      </article>
+    </div>
+    <p class="nota-referencia">
+      Os percentuais são referências gerais: 20% para economias e até 30% para faturas e parcelas.
+      Avalie-os considerando suas necessidades e prioridades.
+    </p>
+  </section>
+</main>

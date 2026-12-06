@@ -70,7 +70,7 @@ PlanilhaInterativa/
 │   │   ├── app/
 │   │   │   ├── app.component.ts/html       ← shell + menu das ferramentas
 │   │   │   ├── app.config.ts
-│   │   │   ├── app.routes.ts               ← `/` planilha, `/cartoes` e `/emprestimos`
+│   │   │   ├── app.routes.ts               ← `/`, `/cartoes`, `/emprestimos` e `/saude-financeira`
 │   │   │   ├── features/planilha/
 │   │   │   │   ├── pages/                  ← composição da tela + estilos por área
 │   │   │   │   ├── components/             ← gráfico e seção reutilizável de categoria
@@ -86,6 +86,8 @@ PlanilhaInterativa/
 │   │   │   │   ├── components/             ← empréstimo individual (repetível)
 │   │   │   │   ├── domain/                 ← modelos, validações e cálculos
 │   │   │   │   └── data-access/            ← localStorage e fachada
+│   │   │   ├── features/saude-financeira/
+│   │   │   │   └── pages/                  ← checks da renda, economias, faturas e parcelas
 │   │   │   └── shared/                     ← menu, cores de instituições, diretiva monetária e pipes
 │   │   ├── main.ts
 │   │   └── styles.css
@@ -188,7 +190,7 @@ interface Emprestimo {
 
 ### Menu
 
-- Navegação entre **Planilha** (`/`), **Cartões** (`/cartoes`) e **Empréstimos** (`/emprestimos`), com o item ativo destacado. O menu fica na lateral em telas maiores e no topo em telas menores.
+- Navegação entre **Planilha** (`/`), **Cartões** (`/cartoes`), **Empréstimos** (`/emprestimos`) e **Saúde financeira** (`/saude-financeira`), com o item ativo destacado. O menu fica na lateral em telas maiores e no topo em telas menores.
 - Seletor de tema com **Claro**, **Escuro** e **Sistema**. O padrão sem preferência salva é Claro; Sistema acompanha `prefers-color-scheme` e mudanças na preferência do dispositivo. A escolha é persistida em `localStorage` na chave `planilha-financeira:theme`.
 
 ### Cartões de crédito
@@ -217,6 +219,13 @@ interface Emprestimo {
 - Os campos editáveis aparecem ao clicar **Editar empréstimo**; cancelar descarta os valores transitórios. **Marcar parcela paga** incrementa o contador sem ultrapassar o total. Remoção individual e limpeza geral pedem confirmação.
 - A partir de um empréstimo, controles permitem alternar entre grade e um registro por vez e ordenar por credor, saldo, maior parcela mensal em aberto ou valor contratado. O nome da instituição recebe as mesmas cores por banco reconhecido usadas nos cartões.
 - Persistência independente em `localStorage` (`emprestimos:v1`), validada por `EmprestimosStorageService`; registros antigos sem os campos de IOF são normalizados no carregamento com base no valor contratado original.
+
+### Saúde financeira
+
+- Página `/saude-financeira`, somente de leitura, com três checks independentes calculados em relação ao total das entradas registradas na planilha.
+- Economias são somadas da categoria `economias`; faturas usam a fatura atual mais as parcelas de compras que vencem no mês; empréstimos somam as parcelas mensais ainda não pagas.
+- Referências gerais: economias de pelo menos 20% da renda e faturas e parcelas de empréstimos de até 30% cada. A interface identifica quando cada check está dentro ou fora da referência.
+- Com renda zero ou indisponível, os percentuais não são avaliados e a página oferece um link para a planilha. Os limites são indicativos e não representam aconselhamento financeiro individual.
 
 ### Cabeçalho
 
@@ -291,6 +300,8 @@ interface Emprestimo {
 | `planilha-financeira/src/app/features/emprestimos/domain/emprestimo-calculos.ts` | IOF estimado, validação, saldo, cronograma, taxa mensal e simulação de antecipação |
 | `planilha-financeira/src/app/features/emprestimos/data-access/emprestimos.facade.ts` | Estado, cálculo do valor contratado com IOF, ações e persistência |
 | `planilha-financeira/src/app/features/emprestimos/data-access/emprestimos-storage.service.ts` | Leitura/gravação, validação e normalização de empréstimos antigos com IOF |
+| `planilha-financeira/src/app/features/saude-financeira/pages/saude-financeira-page.component.ts` | Agregação somente de leitura dos dados e cálculo dos checks financeiros |
+| `planilha-financeira/src/app/features/saude-financeira/pages/saude-financeira-page.component.html` | Apresentação da renda e dos checks independentes |
 | `planilha-financeira/src/app/features/planilha/pages/planilha-page.component.ts` | Estado da tela, ações, edição e coordenação de persistência |
 | `planilha-financeira/src/app/features/planilha/pages/planilha-page.component.html` | Cabeçalho, resumo financeiro e composição dos componentes |
 | `planilha-financeira/src/app/features/planilha/pages/styles/` | Estilos da página divididos por área e responsividade |
@@ -333,6 +344,7 @@ Registre aqui cada feature ou ajuste relevante (mais recente no topo).
 
 | Data | Tipo | Descrição | Arquivos principais |
 |------|------|-----------|---------------------|
+| 2026-12-06 | Feature/Docs | Página de saúde financeira com checks de economias, faturas previstas e parcelas de empréstimos em relação à renda registrada, sem alterar os dados originais | `planilha-financeira/src/app/features/saude-financeira/`, `planilha-financeira/src/app/app.routes.ts`, `planilha-financeira/src/app/shared/components/menu-principal/`, `planilha-financeira/README.md`, `planilha-financeira/docs/arquitetura.md`, `CONTEXTO.md` |
 | 2026-12-06 | Feature/Docs | Exibição dos dias efetivamente considerados na estimativa de IOF, com limite de 365 dias, no cadastro, resumo e edição | `planilha-financeira/src/app/features/emprestimos/`, `planilha-financeira/README.md`, `planilha-financeira/docs/arquitetura.md`, `CONTEXTO.md` |
 | 2026-12-06 | Docs | Padrão recomendado para informativos contextuais acessíveis e compactos, incluindo taxa, período e limites dos cálculos financeiros | `planilha-financeira/docs/arquitetura.md`, `CONTEXTO.md` |
 | 2026-12-06 | Feature/Docs | IOF simplificado sobre o valor inicial no cadastro/edição e migração de empréstimos antigos; simulação de antecipação com aviso destacado e desconto proporcional até o vencimento | `planilha-financeira/src/app/features/emprestimos/`, `planilha-financeira/README.md`, `planilha-financeira/docs/arquitetura.md`, `CONTEXTO.md` |

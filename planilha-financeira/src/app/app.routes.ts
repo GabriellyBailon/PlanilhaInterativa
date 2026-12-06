@@ -22,5 +22,12 @@ export const routes: Routes = [
         (module) => module.EmprestimosPageComponent,
       ),
   },
+  {
+    path: 'saude-financeira',
+    loadComponent: () =>
+      import('./features/saude-financeira/pages/saude-financeira-page.component').then(
+        (module) => module.SaudeFinanceiraPageComponent,
+      ),
+  },
   { path: '**', redirectTo: '' },
 ];

@@ -6,6 +6,7 @@ import { routes } from './app.routes';
 import { CartoesPageComponent } from './features/cartoes/pages/cartoes-page.component';
 import { EmprestimosPageComponent } from './features/emprestimos/pages/emprestimos-page.component';
 import { PlanilhaPageComponent } from './features/planilha/pages/planilha-page.component';
+import { SaudeFinanceiraPageComponent } from './features/saude-financeira/pages/saude-financeira-page.component';
 
 describe('Aplicação principal', () => {
   it('cria a estrutura principal da aplicação', async () => {
@@ -50,6 +51,17 @@ describe('Aplicação principal', () => {
 
     const harness = await RouterTestingHarness.create();
     const page = await harness.navigateByUrl('/emprestimos', EmprestimosPageComponent);
+
+    expect(page).toBeTruthy();
+  });
+
+  it('carrega a página de saúde financeira na rota correspondente', async () => {
+    await TestBed.configureTestingModule({
+      providers: [provideRouter(routes)],
+    }).compileComponents();
+
+    const harness = await RouterTestingHarness.create();
+    const page = await harness.navigateByUrl('/saude-financeira', SaudeFinanceiraPageComponent);
 
     expect(page).toBeTruthy();
   });

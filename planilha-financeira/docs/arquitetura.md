@@ -4,12 +4,12 @@ Este documento descreve como o Planejador de Finanças está organizado hoje e c
 
 ## Visão geral
 
-A aplicação é uma SPA Angular 19 baseada em componentes standalone. O ponto de entrada registra o locale `pt-BR`, configura `LOCALE_ID` e `DEFAULT_CURRENCY_CODE` como `BRL` e monta o componente raiz. O shell exibe o menu das ferramentas e o roteador carrega a planilha, os cartões ou os empréstimos sob demanda.
+A aplicação é uma SPA Angular 19 baseada em componentes standalone. O ponto de entrada registra o locale `pt-BR`, configura `LOCALE_ID` e `DEFAULT_CURRENCY_CODE` como `BRL` e monta o componente raiz. O shell exibe o menu das ferramentas e o roteador carrega a planilha, os cartões, os empréstimos ou a saúde financeira sob demanda.
 
 ```text
 main.ts
   └── AppComponent
-        ├── MenuPrincipalComponent (Planilha, Cartões e Empréstimos)
+        ├── MenuPrincipalComponent (Planilha, Cartões, Empréstimos e Saúde financeira)
         └── RouterOutlet
               ├── PlanilhaPageComponent (rota inicial lazy-loaded)
               │     ├── PlanilhaFacade
@@ -18,12 +18,16 @@ main.ts
               ├── CartoesPageComponent (rota /cartoes lazy-loaded)
               │     ├── CartoesFacade
               │     └── CartaoItemComponent (um cartão por instância, repetível)
-              └── EmprestimosPageComponent (rota /emprestimos lazy-loaded)
-                    ├── EmprestimosFacade
-                    └── EmprestimoItemComponent (um empréstimo por instância, repetível)
+              ├── EmprestimosPageComponent (rota /emprestimos lazy-loaded)
+              │     ├── EmprestimosFacade
+              │     └── EmprestimoItemComponent (um empréstimo por instância, repetível)
+              └── SaudeFinanceiraPageComponent (rota /saude-financeira lazy-loaded)
+                    ├── PlanilhaStorageService
+                    ├── CartoesStorageService
+                    └── EmprestimosStorageService
 ```
 
-O `PlanilhaFacade`, o `CartoesFacade` e o `EmprestimosFacade`, fornecidos pelas respectivas páginas, coordenam estado, persistência e regras de aplicação; as páginas tratam eventos de interface e diálogos. Serviços de armazenamento isolam o `localStorage`; funções puras de domínio calculam totais. A identificação de instituições financeiras e suas cores é compartilhada entre cartões e empréstimos em `src/app/shared/`. O `ThemeService`, fornecido na raiz, coordena a preferência de aparência da interface.
+O `PlanilhaFacade`, o `CartoesFacade` e o `EmprestimosFacade`, fornecidos pelas respectivas páginas, coordenam estado, persistência e regras de aplicação; as páginas tratam eventos de interface e diálogos. A página de saúde financeira é somente de leitura: carrega os estados atuais pelos três serviços de armazenamento e reutiliza cálculos de domínio para montar seus indicadores. Serviços de armazenamento isolam o `localStorage`; funções puras de domínio calculam totais. A identificação de instituições financeiras e suas cores é compartilhada entre cartões e empréstimos em `src/app/shared/`. O `ThemeService`, fornecido na raiz, coordena a preferência de aparência da interface.
 
 ## Referência do código
 
@@ -43,9 +47,9 @@ git diff 5c1042c671b9429cce81f27ca958a5aeda3d128e..HEAD -- planilha-financeira/s
 | Área | Responsabilidade |
 |---|---|
 | `src/main.ts` e `src/app/app.config.ts` | Inicialização Angular, locale e configurações globais |
-| `src/app/app.routes.ts` e `src/app/app.config.ts` | Rotas lazy-loaded da planilha, dos cartões e dos empréstimos, fallback e configuração global do roteador |
+| `src/app/app.routes.ts` e `src/app/app.config.ts` | Rotas lazy-loaded da planilha, cartões, empréstimos e saúde financeira, fallback e configuração global do roteador |
 | `src/app/app.component.ts` | Componente raiz; menu das ferramentas e `RouterOutlet` |
-| `src/app/shared/components/menu-principal/` | Navegação entre Planilha, Cartões e Empréstimos e seleção do tema |
+| `src/app/shared/components/menu-principal/` | Navegação entre Planilha, Cartões, Empréstimos e Saúde financeira e seleção do tema |
 | `src/app/shared/services/theme.service.ts` | Preferência de tema, persistência e sincronização com a aparência do sistema |
 | `src/app/features/planilha/pages/` | Eventos e estado transitório da interface, diálogos, operações de arquivo e composição dos componentes |
 | `src/app/features/planilha/data-access/planilha.facade.ts` | Estado da planilha, regras de aplicação, cálculos derivados e coordenação da persistência |
@@ -61,6 +65,7 @@ git diff 5c1042c671b9429cce81f27ca958a5aeda3d128e..HEAD -- planilha-financeira/s
 | `src/app/features/emprestimos/components/emprestimo-item/` | Empréstimo individual: resumo do IOF, modais de cronograma e simulação, edição sob demanda e ações de parcela |
 | `src/app/features/emprestimos/domain/` | Modelo, validações e cálculos de IOF, saldo, cronograma, total pago, taxa mensal e antecipação |
 | `src/app/features/emprestimos/data-access/` | Fachada e persistência isolada em `localStorage` (`emprestimos:v1`), incluindo normalização de registros antigos |
+| `src/app/features/saude-financeira/pages/` | Apresentação dos checks de economias, faturas e parcelas de empréstimos em relação à renda |
 | `src/app/shared/` | Menu, serviço de tema, utilitário e estilos compartilhados de identificação de instituições financeiras, diretiva monetária e pipes de moeda/data |
 
 Na planilha, os estilos da página ficam em `src/app/features/planilha/pages/styles/`; cada componente mantém seus próprios estilos e folha responsiva quando aplicável. Em cartões, a página usa `src/app/features/cartoes/pages/cartoes-page.component.css`, enquanto o cartão individual mantém seus estilos no diretório `src/app/features/cartoes/components/cartao-item/`. A página de cartões limita a grade a três colunas, adapta o número de colunas em telas menores e também oferece seleção por nome e ordenação alfabética, por fatura projetada ou por limite. A página de empréstimos oferece grade ou seleção de um empréstimo e ordenação por credor, saldo, parcela mensal aberta ou valor contratado; esses controles aparecem a partir do primeiro registro. Os títulos de cartões e empréstimos usam o mesmo utilitário de identificação por nome e as mesmas cores para instituições reconhecidas.
@@ -120,6 +125,12 @@ O `EmprestimoItemComponent` também abre um modal com o cronograma completo. `cr
 O modal **Simular adiantamento** permite selecionar as próximas parcelas ou as últimas (redução de prazo) e a quantidade. `simularAdiantamentoParcelas` calcula o valor presente de cada prestação com a taxa mensal implícita e informa valor para antecipar, parcelas restantes, total e economia estimados. A simulação fica indisponível se a taxa não puder ser estimada, mas taxa zero é aceita. Para a primeira parcela não paga do mês atual, o prazo é fracionado pelos dias entre hoje e o vencimento cadastrado, dividido pelos dias do mês; se o vencimento já passou, essa parcela tem prazo zero e não recebe desconto. O modal destaca que a projeção não é uma cotação de quitação e não modifica o estado persistido.
 
 Os filtros de visualização e ordenação aparecem quando há pelo menos um empréstimo. A grade/lista e os critérios de ordenação são estado de interface; o estado financeiro dos empréstimos é independente e permanece no armazenamento. Os títulos reconhecidos usam `classeInstituicaoFinanceira` e a folha compartilhada `shared/styles/instituicao-financeira.css`, também utilizados pelos cartões.
+
+### Saúde financeira
+
+`SaudeFinanceiraPageComponent` carrega, ao iniciar, os estados validados por `PlanilhaStorageService`, `CartoesStorageService` e `EmprestimosStorageService`. Não mantém uma cópia persistida nem altera os dados desses módulos. A página usa `somarLancamentos` para obter a renda (entradas) e as economias da planilha, `somarFaturas` para obter as faturas previstas dos cartões e `parcelasMensaisTotal` para somar somente as parcelas de empréstimos ainda em aberto.
+
+Cada check compara seu valor mensal ao total das entradas: `percentual = valor do indicador ÷ total de entradas × 100`. A referência de economias é pelo menos 20%; para faturas previstas e parcelas mensais de empréstimos, é no máximo 30% para cada uma. Esses limites são referências gerais explícitas na interface, não uma recomendação financeira personalizada. Se o total das entradas for zero ou não estiver disponível, o percentual fica sem avaliação e a tela direciona a pessoa para a planilha.
 
 ### Importação e exportação CSV
 

@@ -28,6 +28,7 @@ describe('Menu principal das ferramentas', () => {
       { href: '/', texto: 'Planilha' },
       { href: '/cartoes', texto: 'Cartões' },
       { href: '/emprestimos', texto: 'Empréstimos' },
+      { href: '/saude-financeira', texto: 'Saúde financeira' },
     ]);
   });
 

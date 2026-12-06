@@ -1,0 +1,225 @@
+.pagina-saude {
+  width: min(100%, 68rem);
+  margin: 0 auto;
+  padding: 2rem 1.5rem 3rem;
+  color: var(--color-text);
+}
+
+.cabecalho-saude {
+  max-width: 48rem;
+  margin: 0 auto 2rem;
+  text-align: center;
+}
+
+.sobretitulo {
+  margin: 0 0 0.5rem;
+  color: var(--color-primary);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.cabecalho-saude h1 {
+  margin: 0;
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+}
+
+.introducao {
+  max-width: 42rem;
+  margin: 0.75rem auto 1.5rem;
+  color: var(--color-text-muted);
+  line-height: 1.6;
+}
+
+.resumo-renda {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.875rem 1.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.resumo-renda span {
+  color: var(--color-text-muted);
+}
+
+.resumo-renda strong {
+  font-size: 1.125rem;
+}
+
+.aviso-renda {
+  width: fit-content;
+  margin: 0 auto 1.5rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--color-warning);
+  border-radius: var(--radius-control);
+  background: var(--color-warning-surface);
+  color: var(--color-warning);
+  line-height: 1.5;
+}
+
+.aviso-renda a {
+  color: inherit;
+  font-weight: 700;
+}
+
+.secao-checks {
+  margin: 0 auto;
+}
+
+.titulo-checks {
+  margin-bottom: 1rem;
+  text-align: center;
+}
+
+.titulo-checks h2 {
+  margin: 0;
+  font-size: 1.375rem;
+}
+
+.titulo-checks p {
+  margin: 0.5rem 0 0;
+  color: var(--color-text-muted);
+}
+
+.lista-checks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.check-card {
+  min-width: 0;
+  padding: 1.25rem;
+  border: 1px solid var(--color-border);
+  border-top: 4px solid var(--color-border-strong);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.check-adequado {
+  border-top-color: var(--color-success);
+}
+
+.check-atencao {
+  border-top-color: var(--color-warning);
+}
+
+.check-sem-renda {
+  border-top-color: var(--color-border-strong);
+}
+
+.check-cabecalho {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.check-cabecalho h3 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.check-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.375rem 0.625rem;
+  border-radius: 999px;
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.check-status[data-estado='adequado'] {
+  background: var(--color-success-surface);
+  color: var(--color-success);
+}
+
+.check-status[data-estado='atencao'] {
+  background: var(--color-warning-surface);
+  color: var(--color-warning);
+}
+
+.check-status[data-estado='sem-renda'] {
+  background: var(--color-neutral-hover);
+  color: var(--color-text-muted);
+}
+
+.check-descricao {
+  min-height: 3.25rem;
+  margin: 1rem 0;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.check-valores {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: 0.875rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.check-valores > div {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.percentual-check {
+  text-align: right;
+}
+
+.rotulo-valor {
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+}
+
+.check-valores strong {
+  font-size: 1.125rem;
+}
+
+.referencia-check {
+  margin: 0.875rem 0 0;
+  color: var(--color-text-subtle);
+  font-size: 0.8125rem;
+}
+
+.nota-referencia {
+  max-width: 48rem;
+  margin: 1.25rem auto 0;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  .lista-checks {
+    grid-template-columns: 1fr;
+  }
+
+  .check-descricao {
+    min-height: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .pagina-saude {
+    padding: 1.5rem 1rem 2rem;
+  }
+
+  .resumo-renda {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+}

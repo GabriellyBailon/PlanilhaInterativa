@@ -1,8 +1,8 @@
 # Planejador de Finanças
 
-Aplicação Angular para controle de entradas (ganhos), economias e saídas (gastos), com formatação em Real brasileiro, saldo e gráfico de pizza por categoria. Também inclui o gerenciamento de cartões de crédito e empréstimos.
+Aplicação Angular para controle de entradas (ganhos), economias e saídas (gastos), com formatação em Real brasileiro, saldo e gráfico de pizza por categoria. Também inclui o gerenciamento de cartões de crédito e empréstimos, além de uma página de saúde financeira.
 
-O menu alterna entre **Planilha**, **Cartões** e **Empréstimos** e permite escolher o tema da interface: fica na lateral em telas maiores e no topo em telas menores.
+O menu alterna entre **Planilha**, **Cartões**, **Empréstimos** e **Saúde financeira** e permite escolher o tema da interface: fica na lateral em telas maiores e no topo em telas menores.
 
 ### Tema da interface
 
@@ -66,6 +66,13 @@ O nome da planilha aceita até **80 caracteres**. Para exportar, informe um nome
 - O aviso de simulação é destacado no modal: os valores são estimativas baseadas nos dados informados, não uma proposta ou cotação de quitação; confirme o valor real com a instituição financeira. Simular não altera o empréstimo cadastrado
 - Os campos de edição aparecem ao selecionar **Editar empréstimo**; a edição pode ser cancelada sem salvar. **Marcar parcela paga** avança o contador até o total de parcelas. Empréstimos podem ser removidos e todos os registros podem ser apagados, com confirmação nas exclusões
 - Os empréstimos são salvos no navegador em uma chave separada dos cartões e da planilha (`emprestimos:v1`). Registros antigos sem os campos de IOF usam o valor contratado salvo como valor inicial; ao carregar, o app calcula o IOF e atualiza o valor contratado usado nos cálculos
+
+### Saúde financeira
+
+- Página em `/saude-financeira` com checks independentes para economias, faturas previstas dos cartões e parcelas mensais em aberto dos empréstimos, comparados à renda registrada na planilha
+- O percentual de cada indicador é calculado sobre o total das entradas. A fatura prevista soma a fatura atual às compras parceladas que vencem no mês; as parcelas de empréstimos incluem somente contratos ainda não quitados
+- Usa como referências gerais economias de pelo menos 20% da renda e faturas e parcelas de empréstimos de até 30% cada. Esses limites são indicativos, não uma avaliação financeira personalizada
+- Sem renda registrada, os percentuais não são calculados e os indicadores ficam sem avaliação; a página oferece um link para informar a renda na planilha
 
 ## Como usar a importação/exportação CSV
 
