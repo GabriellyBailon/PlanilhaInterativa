@@ -1,4 +1,8 @@
-import { Emprestimo, NovoEmprestimo } from './emprestimo.model';
+import {
+  Emprestimo,
+  NovoEmprestimo,
+  ParcelaEmprestimoProjetada,
+} from './emprestimo.model';
 
 export const CREDOR_MAXIMO = 80;
 
@@ -21,6 +25,33 @@ export function emprestimoValido(emprestimo: NovoEmprestimo): boolean {
 
 export function parcelasRestantes(emprestimo: Emprestimo): number {
   return Math.max(0, emprestimo.parcelas - emprestimo.parcelasPagas);
+}
+
+export function cronogramaParcelasEmprestimo(
+  emprestimo: Emprestimo,
+  referencia: Date = new Date(),
+): ParcelaEmprestimoProjetada[] {
+  const mesAtual = new Date(referencia.getFullYear(), referencia.getMonth(), 1);
+  const primeiroMes = new Date(
+    mesAtual.getFullYear(),
+    mesAtual.getMonth() - emprestimo.parcelasPagas,
+    1,
+  );
+  const totalProgramado = emprestimo.parcelas * emprestimo.valorParcela;
+
+  return Array.from({ length: emprestimo.parcelas }, (_, indice) => ({
+    numero: indice + 1,
+    mesReferencia: new Date(
+      primeiroMes.getFullYear(),
+      primeiroMes.getMonth() + indice,
+      1,
+    ),
+    valor: emprestimo.valorParcela,
+    saldoAposPagamento: arredondarCentavos(
+      Math.max(0, totalProgramado - (indice + 1) * emprestimo.valorParcela),
+    ),
+    paga: indice < emprestimo.parcelasPagas,
+  }));
 }
 
 export function saldoDevedor(emprestimo: Emprestimo): number {

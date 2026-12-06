@@ -58,8 +58,8 @@ git diff 5c1042c671b9429cce81f27ca958a5aeda3d128e..HEAD -- planilha-financeira/s
 | `src/app/features/cartoes/domain/` | Modelos e cálculos puros de limite, fatura, vencimento e compras parceladas |
 | `src/app/features/cartoes/data-access/` | Fachada e persistência isolada em `localStorage` (`cartoes-credito:v1`) |
 | `src/app/features/emprestimos/pages/` | Cadastro, resumo, filtros de visualização e ordenação e composição dos componentes |
-| `src/app/features/emprestimos/components/emprestimo-item/` | Empréstimo individual: resumo, edição sob demanda e ações de parcela |
-| `src/app/features/emprestimos/domain/` | Modelo, validações e cálculos de saldo, total pago e taxa mensal efetiva estimada |
+| `src/app/features/emprestimos/components/emprestimo-item/` | Empréstimo individual: resumo, modal de cronograma, edição sob demanda e ações de parcela |
+| `src/app/features/emprestimos/domain/` | Modelo, validações e cálculos de saldo, cronograma, total pago e taxa mensal efetiva estimada |
 | `src/app/features/emprestimos/data-access/` | Fachada e persistência isolada em `localStorage` (`emprestimos:v1`) |
 | `src/app/shared/` | Menu, serviço de tema, utilitário e estilos compartilhados de identificação de instituições financeiras, diretiva monetária e pipes de moeda/data |
 
@@ -112,6 +112,8 @@ Na leitura do armazenamento, compras antigas sem os novos campos são normalizad
 `EmprestimosPageComponent` compõe um `EmprestimoItemComponent` por empréstimo e encaminha cadastro, edição, avanço de parcela, remoção e limpeza para `EmprestimosFacade`. A facade aplica a validação e persiste o estado pela `EmprestimosStorageService` na chave `emprestimos:v1`; os cálculos ficam em `domain/emprestimo-calculos.ts`. O modelo guarda credor, valor contratado, valor da parcela, quantidade total, quantidade paga e dia de vencimento.
 
 Os campos de edição do item são exibidos somente após **Editar empréstimo**; cancelar restaura os valores persistidos. Marcar uma parcela paga incrementa `parcelasPagas` sem exceder `parcelas`. O saldo estimado é `parcelas restantes × valor da parcela`; o total estimado no fim é `parcelas × valor da parcela`, e os juros estimados são a diferença entre esse total e o valor contratado. A taxa mensal efetiva é estimada pela taxa implícita de uma série de parcelas mensais iguais, com a primeira ao fim do primeiro mês. Quando o total das parcelas é menor que o valor contratado, não há taxa mensal positiva estimável. Esses valores são estimativas e não modelam amortizações nem variação das parcelas.
+
+O `EmprestimoItemComponent` também abre um modal com o cronograma completo. `cronogramaParcelasEmprestimo` calcula o mês de referência, o estado pago/em aberto e o saldo programado após cada parcela. Como o modelo não armazena o mês/ano da primeira parcela, a projeção posiciona a primeira parcela em aberto no mês atual e as pagas nos meses anteriores; se o empréstimo estiver quitado, todas ficam em meses anteriores. As datas são estimativas, não datas contratuais confirmadas. A abertura usa o estado da interface e o elemento nativo `<dialog>`; fechar o modal não altera os dados persistidos.
 
 Os filtros de visualização e ordenação aparecem quando há pelo menos um empréstimo. A grade/lista e os critérios de ordenação são estado de interface; o estado financeiro dos empréstimos é independente e permanece no armazenamento. Os títulos reconhecidos usam `classeInstituicaoFinanceira` e a folha compartilhada `shared/styles/instituicao-financeira.css`, também utilizados pelos cartões.
 

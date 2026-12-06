@@ -75,6 +75,40 @@ describe('Página de empréstimos', () => {
     expect(item.querySelector('.formulario-emprestimo')).toBeNull();
   });
 
+  it('exibe o cronograma completo e o saldo estimado após cada parcela', () => {
+    pagina.emprestimos = [
+      {
+        id: 1,
+        credor: 'Itaú',
+        valorContratado: 300,
+        valorParcela: 100,
+        parcelas: 3,
+        parcelasPagas: 1,
+        diaVencimento: 15,
+      },
+    ];
+    fixture.detectChanges();
+
+    const item = fixture.nativeElement.querySelector('app-emprestimo-item') as HTMLElement;
+    expect(item.querySelector('.cronograma-dialog')).toBeNull();
+
+    (item.querySelector('.alternar-cronograma') as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    const dialogo = item.querySelector('.cronograma-dialog') as HTMLDialogElement;
+    expect(dialogo.open).toBeTrue();
+
+    const linhas = dialogo.querySelectorAll('.cronograma tbody tr');
+    expect(linhas.length).toBe(3);
+    expect(linhas[0].textContent).toContain('Paga');
+    expect(linhas[1].textContent).toContain('Em aberto');
+    expect(linhas[1].textContent).toContain('R$ 100,00');
+    expect(dialogo.querySelector('.nota-cronograma')?.textContent).toContain('mês atual');
+
+    (dialogo.querySelector('.fechar-cronograma') as HTMLButtonElement).click();
+    expect(dialogo.open).toBeFalse();
+  });
+
   it('ordena por credor, saldo, parcela mensal e valor contratado', () => {
     pagina.emprestimos = [
       {

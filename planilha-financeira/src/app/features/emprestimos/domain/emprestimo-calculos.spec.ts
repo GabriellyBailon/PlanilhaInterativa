@@ -1,4 +1,5 @@
 import {
+  cronogramaParcelasEmprestimo,
   jurosTotaisEstimados,
   taxaJurosMensalEstimada,
   valorTotalPagoEstimado,
@@ -43,5 +44,52 @@ describe('Cálculos de empréstimos', () => {
         parcelas: 10,
       }),
     ).toBeNull();
+  });
+
+  it('projeta todas as parcelas com meses estimados e saldo após cada pagamento', () => {
+    const cronograma = cronogramaParcelasEmprestimo(
+      {
+        id: 1,
+        credor: 'Banco',
+        valorContratado: 300,
+        valorParcela: 100,
+        parcelas: 3,
+        parcelasPagas: 1,
+        diaVencimento: 15,
+      },
+      new Date(2026, 0, 20),
+    );
+
+    expect(cronograma.map(({ mesReferencia }) => mesReferencia)).toEqual([
+      new Date(2025, 11, 1),
+      new Date(2026, 0, 1),
+      new Date(2026, 1, 1),
+    ]);
+    expect(cronograma.map(({ saldoAposPagamento }) => saldoAposPagamento)).toEqual([
+      200, 100, 0,
+    ]);
+    expect(cronograma.map(({ paga }) => paga)).toEqual([true, false, false]);
+  });
+
+  it('mantém o cronograma anterior ao mês atual quando o empréstimo está quitado', () => {
+    const cronograma = cronogramaParcelasEmprestimo(
+      {
+        id: 1,
+        credor: 'Banco',
+        valorContratado: 200,
+        valorParcela: 100,
+        parcelas: 2,
+        parcelasPagas: 2,
+        diaVencimento: 15,
+      },
+      new Date(2026, 0, 20),
+    );
+
+    expect(cronograma.map(({ mesReferencia }) => mesReferencia)).toEqual([
+      new Date(2025, 10, 1),
+      new Date(2025, 11, 1),
+    ]);
+    expect(cronograma.every(({ paga, saldoAposPagamento }) => paga && saldoAposPagamento >= 0))
+      .toBeTrue();
   });
 });

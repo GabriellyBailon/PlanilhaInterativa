@@ -1,29 +1,36 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   EventEmitter,
   Input,
   OnChanges,
   Output,
+  ViewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { NgIf, PercentPipe } from '@angular/common';
+import { NgFor, NgIf, PercentPipe } from '@angular/common';
 import { BrlCurrencyDirective } from '../../../../shared/directives/brl-currency.directive';
 import { BrlPipe } from '../../../../shared/pipes/brl.pipe';
 import { classeInstituicaoFinanceira } from '../../../../shared/utils/classe-instituicao-financeira';
 import {
   CREDOR_MAXIMO,
+  cronogramaParcelasEmprestimo,
   jurosTotaisEstimados,
   parcelasRestantes,
   saldoDevedor,
   taxaJurosMensalEstimada,
   valorTotalPagoEstimado,
 } from '../../domain/emprestimo-calculos';
-import { Emprestimo, NovoEmprestimo } from '../../domain/emprestimo.model';
+import {
+  Emprestimo,
+  NovoEmprestimo,
+  ParcelaEmprestimoProjetada,
+} from '../../domain/emprestimo.model';
 
 @Component({
   selector: 'app-emprestimo-item',
-  imports: [FormsModule, NgIf, PercentPipe, BrlCurrencyDirective, BrlPipe],
+  imports: [FormsModule, NgFor, NgIf, PercentPipe, BrlCurrencyDirective, BrlPipe],
   templateUrl: './emprestimo-item.component.html',
   styleUrls: [
     './emprestimo-item.component.css',
@@ -45,6 +52,11 @@ export class EmprestimoItemComponent implements OnChanges {
   parcelasPagas = 0;
   diaVencimento = 1;
   editando = false;
+  cronogramaVisivel = false;
+  private readonly formatadorMes = new Intl.DateTimeFormat('pt-BR', {
+    month: 'long',
+    year: 'numeric',
+  });
 
   get restantes(): number {
     return parcelasRestantes(this.emprestimo);
@@ -68,6 +80,17 @@ export class EmprestimoItemComponent implements OnChanges {
 
   get taxaMensalEstimada(): number | null {
     return taxaJurosMensalEstimada(this.emprestimo);
+  }
+
+  get cronogramaParcelas(): ParcelaEmprestimoProjetada[] {
+    return cronogramaParcelasEmprestimo(this.emprestimo);
+  }
+
+  @ViewChild('cronogramaDialog')
+  set cronogramaDialog(dialogo: ElementRef<HTMLDialogElement> | undefined) {
+    if (dialogo && this.cronogramaVisivel && !dialogo.nativeElement.open) {
+      dialogo.nativeElement.showModal();
+    }
   }
 
   get podeSalvar(): boolean {
@@ -95,6 +118,22 @@ export class EmprestimoItemComponent implements OnChanges {
       this.sincronizarCampos();
     }
     this.editando = !this.editando;
+  }
+
+  trackByParcela(_index: number, parcela: ParcelaEmprestimoProjetada): number {
+    return parcela.numero;
+  }
+
+  formatarMesReferencia(data: Date): string {
+    return this.formatadorMes.format(data);
+  }
+
+  abrirCronograma(): void {
+    this.cronogramaVisivel = true;
+  }
+
+  fecharCronograma(): void {
+    this.cronogramaVisivel = false;
   }
 
   private sincronizarCampos(): void {

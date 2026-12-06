@@ -17,6 +17,14 @@ export interface NovoEmprestimo {
   diaVencimento: number;
 }
 
+export interface ParcelaEmprestimoProjetada {
+  numero: number;
+  mesReferencia: Date;
+  valor: number;
+  saldoAposPagamento: number;
+  paga: boolean;
+}
+
 export interface EstadoEmprestimos {
   emprestimos: Emprestimo[];
   nextId: number;
