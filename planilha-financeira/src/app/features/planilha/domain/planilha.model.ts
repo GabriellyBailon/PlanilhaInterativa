@@ -6,6 +6,7 @@ export interface LancamentoPersistido {
   valor: number;
   criadoEm?: string;
   origem?: OrigemLancamento;
+  origemId?: number;
 }
 
 export interface EstadoPlanilha {

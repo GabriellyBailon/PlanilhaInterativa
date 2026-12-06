@@ -12,6 +12,7 @@ describe('Página de empréstimos', () => {
 
   beforeEach(async () => {
     localStorage.removeItem(EMPRESTIMOS_STORAGE_KEY);
+    localStorage.removeItem('planilha-financeira:v1');
     await TestBed.configureTestingModule({
       imports: [EmprestimosPageComponent],
     }).compileComponents();
@@ -22,6 +23,7 @@ describe('Página de empréstimos', () => {
 
   afterEach(() => {
     localStorage.removeItem(EMPRESTIMOS_STORAGE_KEY);
+    localStorage.removeItem('planilha-financeira:v1');
   });
 
   it('valida o cadastro e adiciona o empréstimo ao resumo', () => {
@@ -69,9 +71,17 @@ describe('Página de empréstimos', () => {
     expect(fixture.nativeElement.textContent).toContain('Banco');
     expect(JSON.parse(localStorage.getItem(EMPRESTIMOS_STORAGE_KEY) ?? '{}').emprestimos.length)
       .toBe(1);
+    expect(TestBed.inject(PlanilhaStorageService).carregar()?.saidas[0]).toEqual(
+      jasmine.objectContaining({
+        descricao: 'Parcela - Banco',
+        valor: 120,
+        origem: 'emprestimos',
+        origemId: 1,
+      }),
+    );
   });
 
-  it('adiciona uma parcela em aberto como saída identificada na planilha', () => {
+  it('atualiza a parcela vinculada e remove o lançamento ao quitar o empréstimo', () => {
     pagina.emprestimos = [
       {
         id: 1,
@@ -83,20 +93,36 @@ describe('Página de empréstimos', () => {
         diaVencimento: 15,
       },
     ];
-    fixture.detectChanges();
+    pagina.atualizarEmprestimo(1, {
+      credor: 'Banco atualizado',
+      valorInicial: 1000,
+      valorParcela: 130,
+      parcelas: 10,
+      parcelasPagas: 2,
+      diaVencimento: 15,
+    });
 
-    const botao = fixture.nativeElement.querySelector(
-      '.adicionar-parcela',
-    ) as HTMLButtonElement;
-    expect(botao.disabled).toBeFalse();
-    botao.click();
-    fixture.detectChanges();
+    let saidas = TestBed.inject(PlanilhaStorageService).carregar()?.saidas ?? [];
+    expect(saidas.length).toBe(1);
+    expect(saidas[0]).toEqual(
+      jasmine.objectContaining({
+        descricao: 'Parcela - Banco atualizado',
+        valor: 130,
+        origem: 'emprestimos',
+        origemId: 1,
+      }),
+    );
 
-    const saida = TestBed.inject(PlanilhaStorageService).carregar()?.saidas[0];
-    expect(saida?.descricao).toBe('Parcela - Banco');
-    expect(saida?.valor).toBe(120);
-    expect(saida?.origem).toBe('emprestimos');
-    expect(pagina.mensagemPlanilha).toBe('Parcela de Banco adicionada à planilha.');
+    pagina.atualizarEmprestimo(1, {
+      credor: 'Banco atualizado',
+      valorInicial: 1000,
+      valorParcela: 130,
+      parcelas: 10,
+      parcelasPagas: 10,
+      diaVencimento: 15,
+    });
+    saidas = TestBed.inject(PlanilhaStorageService).carregar()?.saidas ?? [];
+    expect(saidas).toEqual([]);
   });
 
   it('só exibe os campos de edição após selecionar editar registro', () => {

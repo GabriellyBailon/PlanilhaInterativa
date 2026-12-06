@@ -2,8 +2,8 @@
   <header class="header">
     <h1 class="titulo-pagina">{{ tituloPagina }}</h1>
     <p class="info-csv">
-      Cadastre seus cartões com limite, vencimento, fatura e compras parceladas. Você pode começar com um
-      cartão e incluir outros depois.
+      Cadastre seus cartões sem informar uma fatura inicial. Após o cadastro, adicione as compras
+      parceladas pelo modal; cada compra será lançada automaticamente na planilha.
     </p>
     <div class="resumo-cartoes" role="group" aria-label="Resumo dos cartões">
       <p>
@@ -19,16 +19,14 @@
         <strong>{{ limiteDisponivelTotal | brl }}</strong>
       </p>
     </div>
-    <div class="acoes-planilha" role="group" aria-label="Ações dos cartões">
-      <button
-        type="button"
-        class="btn-limpar-tudo"
-        (click)="limparTudo()"
-        [disabled]="cartoes.length === 0"
-      >
-        Limpar tudo
-      </button>
-    </div>
+    <button
+      type="button"
+      class="btn-limpar-tudo"
+      (click)="limparTudo()"
+      [disabled]="cartoes.length === 0"
+    >
+      Limpar tudo
+    </button>
   </header>
 
   <dialog
@@ -123,20 +121,6 @@
         />
       </div>
 
-      <div class="campo-cadastro">
-        <label for="nova-fatura-cartao">Valor da fatura</label>
-        <input
-          id="nova-fatura-cartao"
-          type="text"
-          name="faturaNova"
-          appBrlCurrency
-          [(ngModel)]="faturaNova"
-          placeholder="R$ 0,00"
-          inputmode="numeric"
-          required
-        />
-      </div>
-
       <button type="submit" [disabled]="!podeCadastrar">Adicionar cartão</button>
     </form>
   </section>
@@ -207,10 +191,11 @@
       [classeLimite]="classeLimiteDoCartao(cartao)"
       [limiteComprometido]="limiteComprometidoDoCartao(cartao)"
       [faturaProjetada]="faturaProjetadaDoCartao(cartao)"
+      [abrirModalCompras]="cartao.id === cartaoIdModalCompras"
       (atualizarCartao)="atualizarCartao(cartao.id, $event)"
       (removerCartao)="removerCartao(cartao)"
       (adicionarCompra)="adicionarCompra(cartao.id, $event)"
-      (adicionarFatura)="adicionarFatura(cartao)"
+      (modalComprasFechado)="fecharModalCompras()"
       (removerCompra)="removerCompra(cartao.id, $event)"
     ></app-cartao-item>
   </div>

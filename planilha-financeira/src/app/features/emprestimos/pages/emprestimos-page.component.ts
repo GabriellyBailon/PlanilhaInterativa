@@ -19,6 +19,7 @@ import {
   CREDOR_MAXIMO,
   diasIofConsiderados,
   emprestimoValido,
+  parcelasRestantes,
   saldoDevedor,
   taxaIofPercentual,
   valorContratadoComIof,
@@ -161,6 +162,7 @@ export class EmprestimosPageComponent implements OnInit {
 
   ngOnInit(): void {
     this.facade.carregarDados();
+    this.sincronizarEmprestimosComPlanilha();
   }
 
   trackByEmprestimo(_index: number, emprestimo: Emprestimo): number {
@@ -181,47 +183,40 @@ export class EmprestimosPageComponent implements OnInit {
     this.parcelasNovas = 1;
     this.parcelasPagasNovas = 0;
     this.diaVencimentoNovo = 1;
+    this.sincronizarEmprestimosComPlanilha();
     this.changeDetector.markForCheck();
   }
 
   atualizarEmprestimo(id: number, dados: NovoEmprestimo): void {
-    this.facade.atualizarEmprestimo(id, dados);
+    if (this.facade.atualizarEmprestimo(id, dados)) {
+      this.sincronizarEmprestimosComPlanilha();
+    }
     this.changeDetector.markForCheck();
   }
 
   pagarParcela(emprestimo: Emprestimo): void {
     this.facade.marcarParcelaPaga(emprestimo.id);
-    this.changeDetector.markForCheck();
-  }
-
-  adicionarParcela(emprestimo: Emprestimo): void {
-    const salvo = this.planilhaStorage.adicionarSaida(
-      {
-        descricao: `Parcela - ${emprestimo.credor}`,
-        valor: emprestimo.valorParcela,
-      },
-      'emprestimos',
-    );
-    this.erroPlanilhaPersistencia = salvo
-      ? ''
-      : 'Não foi possível adicionar a parcela à planilha neste navegador.';
-    this.mensagemPlanilha = salvo
-      ? `Parcela de ${emprestimo.credor} adicionada à planilha.`
-      : '';
+    this.sincronizarEmprestimosComPlanilha();
     this.changeDetector.markForCheck();
   }
 
   removerEmprestimo(emprestimo: Emprestimo): void {
     this.solicitarConfirmacao(
       `Deseja remover o empréstimo de ${emprestimo.credor}? Esta ação não pode ser desfeita.`,
-      () => this.facade.removerEmprestimo(emprestimo.id),
+      () => {
+        this.facade.removerEmprestimo(emprestimo.id);
+        this.sincronizarEmprestimosComPlanilha();
+      },
     );
   }
 
   limparTudo(): void {
     this.solicitarConfirmacao(
       'Deseja apagar todos os empréstimos cadastrados? Esta ação não pode ser desfeita.',
-      () => this.facade.limparTudo(),
+      () => {
+        this.facade.limparTudo();
+        this.sincronizarEmprestimosComPlanilha();
+      },
     );
   }
 
@@ -259,6 +254,24 @@ export class EmprestimosPageComponent implements OnInit {
       parcelasPagas: this.parcelasPagasNovas,
       diaVencimento: this.diaVencimentoNovo,
     };
+  }
+
+  private sincronizarEmprestimosComPlanilha(): boolean {
+    const parcelas = this.emprestimos
+      .filter((emprestimo) => parcelasRestantes(emprestimo) > 0)
+      .map((emprestimo) => ({
+        origemId: emprestimo.id,
+        descricao: `Parcela - ${emprestimo.credor}`,
+        valor: emprestimo.valorParcela,
+      }));
+    const salvo = this.planilhaStorage.sincronizarSaidas('emprestimos', parcelas);
+    this.erroPlanilhaPersistencia = salvo
+      ? ''
+      : 'Não foi possível sincronizar as parcelas com a planilha neste navegador.';
+    this.mensagemPlanilha = salvo && parcelas.length > 0
+      ? 'As parcelas em aberto foram sincronizadas automaticamente com a planilha.'
+      : '';
+    return salvo;
   }
 
   private solicitarConfirmacao(mensagem: string, acao: () => void): void {

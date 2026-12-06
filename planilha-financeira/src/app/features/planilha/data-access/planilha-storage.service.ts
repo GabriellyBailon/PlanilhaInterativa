@@ -3,7 +3,6 @@ import {
   EstadoPlanilha,
   LancamentoPersistido,
   OrigemLancamento,
-  NovoLancamento,
 } from '../domain/planilha.model';
 
 export type {
@@ -46,9 +45,23 @@ export class PlanilhaStorageService {
     }
   }
 
-  adicionarSaida(novo: NovoLancamento, origem: OrigemLancamento): boolean {
-    if (!novo.descricao.trim() || !Number.isFinite(novo.valor) || novo.valor <= 0) {
-      return false;
+  sincronizarSaidas(
+    origem: OrigemLancamento,
+    lancamentos: Array<{ origemId: number; descricao: string; valor: number }>,
+  ): boolean {
+    const idsNovos = new Set<number>();
+    for (const lancamento of lancamentos) {
+      if (
+        !Number.isInteger(lancamento.origemId) ||
+        lancamento.origemId < 1 ||
+        idsNovos.has(lancamento.origemId) ||
+        !lancamento.descricao.trim() ||
+        !Number.isFinite(lancamento.valor) ||
+        lancamento.valor < 0
+      ) {
+        return false;
+      }
+      idsNovos.add(lancamento.origemId);
     }
 
     let estado = this.carregar();
@@ -61,6 +74,10 @@ export class PlanilhaStorageService {
         return false;
       }
 
+      if (lancamentos.length === 0) {
+        return true;
+      }
+
       estado = {
         entradas: [],
         saidas: [],
@@ -69,18 +86,39 @@ export class PlanilhaStorageService {
       };
     }
 
-    const saida: LancamentoPersistido = {
-      id: estado.nextId,
-      descricao: novo.descricao.trim(),
-      valor: novo.valor,
-      criadoEm: new Date().toISOString(),
-      origem,
-    };
+    const existentes = new Map<number, LancamentoPersistido>();
+    for (const saida of estado.saidas) {
+      if (saida.origem === origem && saida.origemId !== undefined) {
+        existentes.set(saida.origemId, existentes.get(saida.origemId) ?? saida);
+      }
+    }
+
+    let nextId = estado.nextId;
+    const agora = new Date().toISOString();
+    const saidasSincronizadas: LancamentoPersistido[] = [];
+    for (const lancamento of lancamentos) {
+      if (lancamento.valor === 0) {
+        continue;
+      }
+
+      const existente = existentes.get(lancamento.origemId);
+      saidasSincronizadas.push({
+        id: existente?.id ?? nextId++,
+        descricao: lancamento.descricao.trim(),
+        valor: lancamento.valor,
+        criadoEm: existente?.criadoEm ?? agora,
+        origem,
+        origemId: lancamento.origemId,
+      });
+    }
 
     return this.salvar({
       ...estado,
-      saidas: [saida, ...estado.saidas],
-      nextId: estado.nextId + 1,
+      saidas: [
+        ...saidasSincronizadas,
+        ...estado.saidas.filter((saida) => saida.origem !== origem),
+      ],
+      nextId,
     });
   }
 
@@ -196,6 +234,14 @@ export class PlanilhaStorageService {
       if (registro['origem'] !== undefined && registro['origem'] !== null && !origem) {
         return null;
       }
+      const origemId = registro['origemId'];
+      if (
+        origemId !== undefined &&
+        origemId !== null &&
+        (typeof origemId !== 'number' || !Number.isInteger(origemId) || origemId < 1)
+      ) {
+        return null;
+      }
 
       lista.push({
         id,
@@ -203,6 +249,7 @@ export class PlanilhaStorageService {
         valor: valorItem,
         ...(criadoEm ? { criadoEm } : {}),
         ...(origem ? { origem } : {}),
+        ...(typeof origemId === 'number' ? { origemId } : {}),
       });
     }
 

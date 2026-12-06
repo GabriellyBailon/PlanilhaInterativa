@@ -72,7 +72,7 @@ Na planilha, os estilos da página ficam em `src/app/features/planilha/pages/sty
 
 ## Estado e contratos principais
 
-`EstadoPlanilha` representa o estado persistido: listas de `entradas`, `saidas` e `economias`, `nextId`, nome opcional da página e preferência opcional de exibição dos percentuais. Cada `LancamentoPersistido` contém `id`, `descricao`, `valor` e, opcionalmente, `criadoEm` em formato de data serializável.
+`EstadoPlanilha` representa o estado persistido: listas de `entradas`, `saidas` e `economias`, `nextId`, nome opcional da página e preferência opcional de exibição dos percentuais. Cada `LancamentoPersistido` contém `id`, `descricao`, `valor` e, opcionalmente, `criadoEm`, `origem` e `origemId`. A origem identifica cartões ou empréstimos; o ID permite reconciliar lançamentos automáticos sem duplicá-los.
 
 `TipoLancamento` restringe as operações da tela a `entrada`, `saida` ou `economia`. A facade mantém as três listas e os cálculos derivados; a página mantém somente o estado transitório da edição e da interface. O componente de categoria não grava dados nem acessa serviços: ele emite ações para a página e recebe os dados atuais por `@Input`.
 
@@ -100,6 +100,8 @@ Os percentuais de gastos e economias usam o total de entradas como base. Quando 
 
 Se o JSON não puder ser lido ou validado, `carregar()` retorna `null`. `salvar()` retorna `false` se o ambiente não tiver `localStorage` ou a gravação falhar; a página então avisa que as alterações podem não ter sido salvas e recomenda exportar um CSV.
 
+As páginas de cartões e empréstimos reconciliam seus lançamentos automáticos por `origem` e `origemId`. A reconciliação atualiza os registros vinculados, remove os que deixaram de existir na origem e preserva as demais saídas da planilha. A lista de gastos exibe o selo da origem ao lado da descrição.
+
 ### Tema da interface
 
 O seletor no menu oferece as preferências `light` (Claro), `dark` (Escuro) e `system` (Sistema). Sem preferência salva válida, o tema inicial é Claro. O `ThemeService` persiste a escolha em `localStorage` na chave `planilha-financeira:theme`, aplica o atributo `data-theme` ao elemento raiz do documento e, na opção Sistema, acompanha `prefers-color-scheme: dark`, inclusive quando a preferência do dispositivo muda. O serviço aceita somente os três valores conhecidos ao carregar a preferência.
@@ -110,11 +112,15 @@ O seletor no menu oferece as preferências `light` (Claro), `dark` (Escuro) e `s
 
 Ao cadastrar uma compra parcelada, o formulário recebe o total de parcelas, a parcela atual e se essa parcela do mês já foi paga. O mês de referência (`YYYY-MM`) é definido automaticamente. O limite comprometido soma a fatura atual ao saldo proporcional das parcelas não quitadas; a fatura projetada soma à fatura atual somente as parcelas que ainda vencem no mês, arredondadas para centavos. A previsão de quitação avança conforme o mês de referência, assumindo pagamentos em dia. A marcação de parcela paga não é um controle de pagamento da fatura inteira.
 
+O cadastro do cartão inicia com fatura zero e abre o modal de compras; os dados do cartão continuam editáveis. Cada compra gera uma saída vinculada na planilha principal pelo valor de uma parcela mensal. Remover a compra, o cartão ou limpar os cartões reconcilia e remove as saídas correspondentes.
+
 Na leitura do armazenamento, compras antigas sem os novos campos são normalizadas para parcela 1, não paga, com o mês de referência derivado de `criadoEm` quando disponível; sem essa data, usa-se o mês atual. A validação rejeita número de parcela fora do intervalo de 1 até o total de parcelas.
 
 ### Empréstimos
 
 `EmprestimosPageComponent` compõe um `EmprestimoItemComponent` por empréstimo e encaminha cadastro, edição, avanço de parcela, remoção e limpeza para `EmprestimosFacade`. A facade valida o valor inicial e o prazo, calcula o IOF e forma o valor contratado com IOF antes de persistir pela `EmprestimosStorageService` na chave `emprestimos:v1`; os cálculos ficam em `domain/emprestimo-calculos.ts`. O modelo guarda credor, valor inicial, IOF, valor contratado total, valor da parcela, quantidade total, quantidade paga e dia de vencimento.
+
+Cada empréstimo com parcelas em aberto mantém uma única saída vinculada à planilha, no valor da parcela mensal. Alterações atualizam o mesmo lançamento; quitar, remover ou limpar os empréstimos remove as saídas correspondentes.
 
 O IOF é uma estimativa simplificada para pessoa física: `arredondarCentavos(valorInicial × (0,0038 + 0,000082 × min(parcelas × 30, 365)))`. O IOF é mostrado separadamente e somado ao valor inicial para formar `valorContratado`; juros totais e taxa implícita usam esse valor financiado. Registros antigos sem `valorInicial` e `iof` são interpretados como tendo o valor contratado anterior como principal inicial; o serviço calcula o IOF e devolve o empréstimo normalizado ao carregar. Essa estimativa não é uma cotação oficial da instituição financeira.
 
@@ -143,7 +149,7 @@ Arquivo selecionado
 
 `PlanilhaCsvService` suporta o formato agrupado exportado pelo app e o formato tabular com cabeçalho `Area;Descricao;Valor;DataAlteracao`. A importação constrói listas e IDs temporários durante a leitura; um erro interrompe o processo sem substituir os dados atuais. Erros de validação são apresentados pela página com uma referência de célula.
 
-Na exportação, a página exige nome e ao menos um lançamento; o serviço serializa as três áreas, e a página baixa o arquivo com BOM UTF-8 e nome sanitizado com data/hora. Regras detalhadas dos campos e formatos aceitos estão no [README](../README.md#estrutura-do-csv).
+Na exportação, a página exige nome e ao menos um lançamento; o serviço serializa as três áreas, e a página baixa o arquivo com BOM UTF-8 e nome sanitizado com data/hora. O CSV inclui descrição, valor e data, mas não serializa `origem`/`origemId`; ao reimportar, os selos e vínculos automáticos são perdidos, e uma sincronização posterior pode adicionar novas saídas vinculadas para os mesmos registros. Regras detalhadas dos campos e formatos aceitos estão no [README](../README.md#estrutura-do-csv).
 
 ### Gráfico
 

@@ -41,13 +41,15 @@ O nome da planilha aceita até **80 caracteres**. Para exportar, informe um nome
 
 - Página em `/cartoes` para cadastrar um ou mais cartões (comece pelo primeiro)
 - Cada cartão guarda **nome**, **limite**, **dia de vencimento** (1 a 31), **fatura atual** e compras parceladas
+- O cadastro do cartão não pede uma fatura inicial; depois de salvar, um modal permite registrar as compras. Os dados do cartão continuam editáveis na página
 - Quando o dia de vencimento é anterior ao dia atual do mês, ele recebe um destaque visual e uma indicação acessível de que a data já passou. Isso não representa o status de pagamento da fatura.
 - Com mais de um cartão, alterne entre a **grade** (até três por linha, adaptável a telas menores) e a visualização **por nome**, que mostra um cartão selecionado por vez. É possível ordenar por **nome (A–Z)**, **maior fatura projetada** ou **maior limite**
 - A cor do título é identificada pelo nome do cartão: Nubank/Nu em roxo; Itaú e Inter em laranja; Santander e Bradesco em vermelho; Banco do Brasil/Ourocard em amarelo; Mercado Pago em azul claro; PicPay em verde claro; Sofisa em azul-esverdeado; Caixa em azul; C6 em grafite; Neon em azul-arroxeado; Sicoob e Sicredi em verde. A identificação ignora maiúsculas e acentos; nomes não reconhecidos mantêm a cor padrão
 - O resumo mostra **limite total**, **fatura total estimada** e **limite disponível**. A fatura estimada soma a fatura atual às parcelas que ainda vencem neste mês, calculadas em centavos; o limite disponível desconta a fatura atual e o saldo das parcelas ainda não quitadas
 - Compras parceladas podem ser cadastradas com descrição, valor total, total de parcelas, parcela atual e indicação de que a parcela deste mês já foi paga. Essa opção se refere somente à parcela da compra, não ao pagamento da fatura inteira. O mês de referência é definido automaticamente no cadastro; a tela mostra quantas parcelas restam e a previsão de quitação. O cálculo considera que as parcelas seguem em dia. Compras antigas sem esses dados são carregadas como parcela 1, ainda não paga, usando a data de cadastro como referência quando disponível (ou o mês atual, se não houver data)
+- Cada compra gera automaticamente uma saída na planilha principal pelo valor de uma parcela mensal, identificada como **Adicionado de Cartões**. Os lançamentos são vinculados à compra para evitar duplicações; remover a compra também remove sua saída vinculada
 - Compras podem ser removidas com confirmação. Os dados do cartão podem ser atualizados; cartões podem ser excluídos e todos os cartões podem ser apagados, sempre com confirmação
-- A tela atual não oferece cadastro ou gerenciamento de gastos individuais
+- A tela de cartões não oferece cadastro ou gerenciamento de gastos avulsos; as compras parceladas cadastradas são sincronizadas automaticamente com a planilha
 - Os cartões são salvos no navegador em uma chave separada da planilha (`cartoes-credito:v1`)
 
 ### Empréstimos
@@ -56,6 +58,7 @@ O nome da planilha aceita até **80 caracteres**. Para exportar, informe um nome
 - No cadastro, informe o **valor inicial** do empréstimo, antes do IOF. O app mostra o **IOF estimado** separadamente e o **valor contratado com IOF**, usado como principal nos demais cálculos. Ao editar, o IOF é recalculado com o valor inicial e o prazo atualizados
 - A estimativa de IOF é simplificada para pessoa física: `valor inicial × (0,38% + 0,0082% × min(parcelas × 30 dias, 365 dias))`. O informativo mostra a taxa efetiva e os dias considerados no cálculo. É uma estimativa, não uma cotação oficial da instituição financeira
 - Cada empréstimo também guarda **credor/instituição**, **valor da parcela**, **quantidade de parcelas**, **parcelas pagas** e **dia de vencimento** (1 a 31). O credor é obrigatório e aceita até 80 caracteres; o valor inicial e a parcela devem ser maiores que zero, a quantidade de parcelas deve ser um inteiro positivo, parcelas pagas deve ficar entre zero e o total e o vencimento deve ser um inteiro entre 1 e 31
+- Cada empréstimo com parcelas em aberto mantém automaticamente uma única saída na planilha pelo valor da parcela mensal, identificada como **Adicionado de Empréstimos**. Editar o empréstimo atualiza essa saída; quitar ou excluir o empréstimo a remove
 - O resumo mostra valor inicial, IOF, valor contratado com IOF, saldo estimado das parcelas restantes e total mensal das parcelas em aberto. Cada empréstimo também mostra o total previsto ao final (valor da parcela × número total de parcelas), a diferença estimada em relação ao valor contratado com IOF e a taxa mensal efetiva implícita nas parcelas. A taxa não é estimada quando o total das parcelas é menor que o valor contratado com IOF
 - O saldo é estimado multiplicando as parcelas restantes pelo valor mensal informado; juros futuros ou amortizações não são calculados separadamente. A taxa mensal é uma estimativa matemática baseada no valor contratado com IOF, no valor fixo da parcela e no número de parcelas, assumindo parcelas mensais iguais e a primeira no fim do primeiro mês
 - O título do empréstimo usa a mesma identificação por nome e paleta de bancos reconhecidos descritas na seção de cartões; a identificação ignora caixa e acentos e nomes não reconhecidos mantêm a cor padrão
@@ -76,7 +79,7 @@ O nome da planilha aceita até **80 caracteres**. Para exportar, informe um nome
 
 ## Como usar a importação/exportação CSV
 
-A planilha pode exportar e importar dados em formato CSV para backup, migração ou restauração.
+A planilha pode exportar e importar lançamentos em formato CSV para migração ou restauração.
 
 ### Estrutura do CSV
 
@@ -108,6 +111,7 @@ O arquivo exportado usa este formato em colunas agrupadas por área:
 - `DataAlteracao` / `Data de alteração` é obrigatória. São aceitas datas ISO e datas brasileiras `dd/mm/aaaa`, com horário opcional (`HH:mm` ou `HH:mm:ss`); sem horário, usa-se meia-noite
 - O CSV agrupado usa a primeira linha para o nome da planilha e a segunda para identificar as áreas. No formato tabular, o nome da planilha não é incluído
 - A importação valida o arquivo inteiro antes de substituir os dados atuais; em caso de falha, os dados existentes permanecem
+- O CSV não exporta os metadados de origem e vínculo usados pelos lançamentos automáticos de cartões e empréstimos. Ao reimportar, esses lançamentos perdem o selo e o vínculo; ao abrir a página de origem, uma nova saída vinculada pode ser criada para a mesma compra ou empréstimo.
 
 ### Importação
 

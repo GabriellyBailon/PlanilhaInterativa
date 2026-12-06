@@ -96,18 +96,22 @@ describe('Página de cartões de crédito', () => {
     pagina.nomeNovo = '  Nubank ';
     pagina.limiteNovo = 2000;
     pagina.diaVencimentoNovo = 10;
-    pagina.faturaNova = 150;
     expect(pagina.podeCadastrar).toBeTrue();
     pagina.cadastrarCartao();
+    fixture.detectChanges();
 
     expect(pagina.cartoes[0].nome).toBe('Nubank');
     expect(pagina.nomeNovo).toBe('');
     expect(pagina.limiteTotal).toBe(2000);
-    expect(pagina.faturaTotal).toBe(150);
-    expect(pagina.limiteDisponivelTotal).toBe(1850);
+    expect(pagina.faturaTotal).toBe(0);
+    expect(pagina.limiteDisponivelTotal).toBe(2000);
     expect(pagina.classeLimiteDisponivel).toBe('saldo-positivo');
-    expect(pagina.limiteDisponivelDoCartao(pagina.cartoes[0])).toBe(1850);
+    expect(pagina.limiteDisponivelDoCartao(pagina.cartoes[0])).toBe(2000);
     expect(pagina.classeLimiteDoCartao(pagina.cartoes[0])).toBe('saldo-positivo');
+    expect(fixture.nativeElement.querySelector('#nova-fatura-cartao')).toBeNull();
+    expect(
+      (fixture.nativeElement.querySelector('.modal-compras') as HTMLDialogElement).open,
+    ).toBeTrue();
   });
 
   it('não exibe gastos antigos e mantém esses dados no cartão', () => {
@@ -138,31 +142,68 @@ describe('Página de cartões de crédito', () => {
     expect(pagina.cartoes[0].compras[0].parcelas).toBe(12);
     expect(pagina.faturaProjetadaDoCartao(pagina.cartoes[0])).toBe(250);
     expect(pagina.limiteComprometidoDoCartao(pagina.cartoes[0])).toBe(1350);
+    expect(TestBed.inject(PlanilhaStorageService).carregar()?.saidas[0]).toEqual(
+      jasmine.objectContaining({
+        descricao: 'Notebook',
+        valor: 100,
+        origem: 'cartoes',
+      }),
+    );
 
     pagina.removerCompra(1, pagina.cartoes[0].compras[0]);
     expect(pagina.mensagemConfirmacao).toContain('Notebook');
     pagina.confirmarAcao();
     expect(pagina.cartoes[0].compras).toEqual([]);
+    expect(TestBed.inject(PlanilhaStorageService).carregar()?.saidas).toEqual([]);
   });
 
-  it('adiciona a fatura projetada do cartão como saída identificada na planilha', () => {
+  it('sincroniza as compras como saídas vinculadas e remove lançamentos antigos de fatura', () => {
     const fixture = TestBed.createComponent(CartoesPageComponent);
     const pagina = fixture.componentInstance;
     pagina.cartoes = [structuredClone(cartao)];
     fixture.detectChanges();
+    const armazenamento = TestBed.inject(PlanilhaStorageService);
+    armazenamento.salvar({
+      entradas: [],
+      saidas: [
+        { id: 1, descricao: 'Fatura - Nubank', valor: 150, origem: 'cartoes' },
+        { id: 2, descricao: 'Aluguel', valor: 1000 },
+      ],
+      economias: [],
+      nextId: 3,
+    });
 
-    const botao = fixture.nativeElement.querySelector(
-      '.btn-adicionar-fatura',
-    ) as HTMLButtonElement;
-    expect(botao.disabled).toBeFalse();
-    botao.click();
-    fixture.detectChanges();
+    pagina.adicionarCompra(1, {
+      descricao: 'Notebook',
+      valorTotal: 1200,
+      parcelas: 12,
+      parcelaAtual: 1,
+      parcelaAtualPaga: false,
+    });
+    pagina.adicionarCompra(1, {
+      descricao: 'TV',
+      valorTotal: 600,
+      parcelas: 6,
+      parcelaAtual: 1,
+      parcelaAtualPaga: false,
+    });
 
-    const saida = TestBed.inject(PlanilhaStorageService).carregar()?.saidas[0];
-    expect(saida?.descricao).toBe('Fatura - Nubank');
-    expect(saida?.valor).toBe(pagina.faturaProjetadaDoCartao(pagina.cartoes[0]));
-    expect(saida?.origem).toBe('cartoes');
-    expect(pagina.mensagemPlanilha).toBe('Fatura de Nubank adicionada à planilha.');
+    expect(armazenamento.carregar()?.saidas).toEqual([
+      jasmine.objectContaining({
+        descricao: 'Notebook',
+        valor: 100,
+        origem: 'cartoes',
+        origemId: 1,
+      }),
+      jasmine.objectContaining({
+        descricao: 'TV',
+        valor: 100,
+        origem: 'cartoes',
+        origemId: 2,
+      }),
+      { id: 2, descricao: 'Aluguel', valor: 1000 },
+    ]);
+    expect(pagina.mensagemPlanilha).toContain('Compra TV adicionada');
   });
 
   it('pede confirmação para remover cartão e limpar tudo', () => {

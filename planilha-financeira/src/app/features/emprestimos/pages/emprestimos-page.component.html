@@ -2,7 +2,8 @@
   <header class="header">
     <h1 class="titulo-pagina">{{ tituloPagina }}</h1>
     <p class="descricao-pagina">
-      Cadastre seus empréstimos e acompanhe parcelas pagas, saldo estimado e vencimentos.
+      Cadastre seus empréstimos e acompanhe parcelas pagas, saldo estimado e vencimentos. As
+      parcelas em aberto são sincronizadas automaticamente com a planilha.
     </p>
     <div class="resumo-emprestimos" role="group" aria-label="Resumo dos empréstimos">
       <p>Valor contratado: <strong>{{ valorContratadoTotal | brl }}</strong></p>
@@ -221,7 +222,6 @@
       (atualizar)="atualizarEmprestimo(emprestimo.id, $event)"
       (remover)="removerEmprestimo(emprestimo)"
       (pagarParcela)="pagarParcela(emprestimo)"
-      (adicionarParcela)="adicionarParcela(emprestimo)"
     ></app-emprestimo-item>
   </section>
   <p *ngIf="mensagemPlanilha" class="status-planilha" role="status" aria-live="polite">

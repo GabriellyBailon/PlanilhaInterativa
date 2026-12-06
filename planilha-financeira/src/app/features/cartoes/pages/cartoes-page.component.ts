@@ -14,7 +14,11 @@ import { BrlPipe } from '../../../shared/pipes/brl.pipe';
 import { CartaoItemComponent } from '../components/cartao-item/cartao-item.component';
 import { CartoesFacade } from '../data-access/cartoes.facade';
 import { PlanilhaStorageService } from '../../planilha/data-access/planilha-storage.service';
-import { cartaoCadastroValido, NOME_CARTAO_MAXIMO } from '../domain/cartao-calculos';
+import {
+  cartaoCadastroValido,
+  NOME_CARTAO_MAXIMO,
+  valorParcelaCompra,
+} from '../domain/cartao-calculos';
 import {
   CartaoCredito,
   CompraCartao,
@@ -60,12 +64,12 @@ export class CartoesPageComponent implements OnInit {
   nomeNovo = '';
   limiteNovo = 0;
   diaVencimentoNovo = 1;
-  faturaNova = 0;
   mensagemConfirmacao = '';
   mensagemPlanilha = '';
   modoVisualizacao: 'grade' | 'lista' = 'grade';
   ordenacaoCartoes: 'nome' | 'fatura' | 'limite' = 'nome';
   cartaoSelecionadoId: number | null = null;
+  cartaoIdModalCompras: number | null = null;
   private acaoConfirmada: (() => void) | null = null;
 
   get cartoes(): CartaoCredito[] {
@@ -132,12 +136,13 @@ export class CartoesPageComponent implements OnInit {
       this.nomeNovo,
       this.limiteNovo,
       this.diaVencimentoNovo,
-      this.faturaNova,
+      0,
     );
   }
 
   ngOnInit(): void {
     this.facade.carregarDados();
+    this.sincronizarComprasComPlanilha();
   }
 
   trackByCartao(_index: number, cartao: CartaoCredito): number {
@@ -156,7 +161,11 @@ export class CartoesPageComponent implements OnInit {
     this.nomeNovo = '';
     this.limiteNovo = 0;
     this.diaVencimentoNovo = 1;
-    this.faturaNova = 0;
+    const cartao = this.cartoes[this.cartoes.length - 1];
+    if (cartao) {
+      this.cartaoSelecionadoId = cartao.id;
+      this.cartaoIdModalCompras = cartao.id;
+    }
     this.changeDetector.markForCheck();
   }
 
@@ -168,41 +177,48 @@ export class CartoesPageComponent implements OnInit {
   removerCartao(cartao: CartaoCredito): void {
     this.solicitarConfirmacao(
       `Deseja remover o cartão ${cartao.nome}? Esta ação não pode ser desfeita.`,
-      () => this.facade.removerCartao(cartao.id),
+      () => {
+        this.facade.removerCartao(cartao.id);
+        this.sincronizarComprasComPlanilha();
+      },
     );
   }
 
   adicionarCompra(cartaoId: number, compra: NovaCompraCartao): void {
-    this.facade.adicionarCompra(cartaoId, compra);
+    if (this.facade.adicionarCompra(cartaoId, compra)) {
+      const compras = this.facade.obterCartao(cartaoId)?.compras ?? [];
+      const compraAdicionada = compras[compras.length - 1];
+      const salvo = this.sincronizarComprasComPlanilha();
+      this.mensagemPlanilha =
+        salvo && compraAdicionada
+          ? `Compra ${compraAdicionada.descricao} adicionada à planilha.`
+          : '';
+    }
     this.changeDetector.markForCheck();
   }
 
-  adicionarFatura(cartao: CartaoCredito): void {
-    const salvo = this.planilhaStorage.adicionarSaida(
-      {
-        descricao: `Fatura - ${cartao.nome}`,
-        valor: this.faturaProjetadaDoCartao(cartao),
-      },
-      'cartoes',
-    );
-    this.erroPlanilhaPersistencia = salvo
-      ? ''
-      : 'Não foi possível adicionar a fatura à planilha neste navegador.';
-    this.mensagemPlanilha = salvo ? `Fatura de ${cartao.nome} adicionada à planilha.` : '';
+  fecharModalCompras(): void {
+    this.cartaoIdModalCompras = null;
     this.changeDetector.markForCheck();
   }
 
   removerCompra(cartaoId: number, compra: CompraCartao): void {
     this.solicitarConfirmacao(
       `Deseja remover a compra ${compra.descricao}? Esta ação não pode ser desfeita.`,
-      () => this.facade.removerCompra(cartaoId, compra.id),
+      () => {
+        this.facade.removerCompra(cartaoId, compra.id);
+        this.sincronizarComprasComPlanilha();
+      },
     );
   }
 
   limparTudo(): void {
     this.solicitarConfirmacao(
       'Deseja apagar todos os cartões cadastrados? Esta ação não pode ser desfeita.',
-      () => this.facade.limparTudo(),
+      () => {
+        this.facade.limparTudo();
+        this.sincronizarComprasComPlanilha();
+      },
     );
   }
 
@@ -244,8 +260,23 @@ export class CartoesPageComponent implements OnInit {
       nome: this.nomeNovo,
       limite: this.limiteNovo,
       diaVencimento: this.diaVencimentoNovo,
-      valorFatura: this.faturaNova,
+      valorFatura: 0,
     };
+  }
+
+  private sincronizarComprasComPlanilha(): boolean {
+    const compras = this.cartoes.flatMap((cartao) =>
+      cartao.compras.map((compra) => ({
+        origemId: compra.id,
+        descricao: compra.descricao,
+        valor: valorParcelaCompra(compra),
+      })),
+    );
+    const salvo = this.planilhaStorage.sincronizarSaidas('cartoes', compras);
+    this.erroPlanilhaPersistencia = salvo
+      ? ''
+      : 'Não foi possível sincronizar as compras com a planilha neste navegador.';
+    return salvo;
   }
 
   private solicitarConfirmacao(mensagem: string, acao: () => void): void {

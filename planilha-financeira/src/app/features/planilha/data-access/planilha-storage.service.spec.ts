@@ -210,7 +210,7 @@ describe('Armazenamento da planilha', () => {
     expect(service.carregar()).toBeNull();
   });
 
-  it('coloca a parcela ou fatura mais recente no topo sem substituir dados existentes', () => {
+  it('sincroniza saídas vinculadas sem substituir os demais dados da planilha', () => {
     service.salvar({
       entradas: [{ id: 2, descricao: 'Salário', valor: 3000 }],
       saidas: [{ id: 4, descricao: 'Aluguel', valor: 1000 }],
@@ -220,10 +220,9 @@ describe('Armazenamento da planilha', () => {
     });
 
     expect(
-      service.adicionarSaida(
-        { descricao: 'Parcela - Banco', valor: 120 },
-        'emprestimos',
-      ),
+      service.sincronizarSaidas('emprestimos', [
+        { origemId: 7, descricao: 'Parcela - Banco', valor: 120 },
+      ]),
     ).toBeTrue();
 
     const estado = service.carregar();
@@ -233,6 +232,7 @@ describe('Armazenamento da planilha', () => {
         descricao: 'Parcela - Banco',
         valor: 120,
         origem: 'emprestimos',
+        origemId: 7,
       }),
       { id: 4, descricao: 'Aluguel', valor: 1000 },
     ]);
@@ -240,6 +240,93 @@ describe('Armazenamento da planilha', () => {
     expect(estado?.economias).toEqual([{ id: 3, descricao: 'Reserva', valor: 200 }]);
     expect(estado?.nomePagina).toBe('Dezembro');
     expect(estado?.nextId).toBe(6);
+  });
+
+  it('atualiza o lançamento vinculado sem duplicar e remove referências antigas', () => {
+    const criadoEm = '2026-12-01T12:00:00.000Z';
+    service.salvar({
+      entradas: [],
+      saidas: [
+        { id: 1, descricao: 'Fatura - Nubank', valor: 300, origem: 'cartoes' },
+        { id: 2, descricao: 'Notebook', valor: 100, origem: 'cartoes', origemId: 8, criadoEm },
+        { id: 3, descricao: 'Aluguel', valor: 1000 },
+        { id: 4, descricao: 'Parcela - Banco', valor: 120, origem: 'emprestimos' },
+      ],
+      economias: [],
+      nextId: 5,
+    });
+
+    expect(
+      service.sincronizarSaidas('cartoes', [
+        { origemId: 8, descricao: 'Notebook atualizado', valor: 110 },
+        { origemId: 9, descricao: 'Geladeira', valor: 80 },
+      ]),
+    ).toBeTrue();
+
+    expect(service.carregar()?.saidas).toEqual([
+      {
+        id: 2,
+        descricao: 'Notebook atualizado',
+        valor: 110,
+        origem: 'cartoes',
+        origemId: 8,
+        criadoEm,
+      },
+      jasmine.objectContaining({
+        id: 5,
+        descricao: 'Geladeira',
+        valor: 80,
+        origem: 'cartoes',
+        origemId: 9,
+      }),
+      { id: 3, descricao: 'Aluguel', valor: 1000 },
+      { id: 4, descricao: 'Parcela - Banco', valor: 120, origem: 'emprestimos' },
+    ]);
+
+    expect(service.sincronizarSaidas('cartoes', [])).toBeTrue();
+    expect(service.carregar()?.saidas).toEqual([
+      { id: 3, descricao: 'Aluguel', valor: 1000 },
+      { id: 4, descricao: 'Parcela - Banco', valor: 120, origem: 'emprestimos' },
+    ]);
+  });
+
+  it('rejeita lançamentos sincronizados inválidos ou com identificadores repetidos', () => {
+    expect(
+      service.sincronizarSaidas('cartoes', [
+        { origemId: 1, descricao: 'Compra', valor: 50 },
+        { origemId: 1, descricao: 'Duplicada', valor: 70 },
+      ]),
+    ).toBeFalse();
+    expect(
+      service.sincronizarSaidas('cartoes', [
+        { origemId: 1, descricao: 'Compra', valor: -50 },
+      ]),
+    ).toBeFalse();
+    expect(service.carregar()).toBeNull();
+  });
+
+  it('persiste identificadores de origem válidos e rejeita identificadores inválidos', () => {
+    localStorage.setItem(
+      'planilha-financeira:v1',
+      JSON.stringify({
+        entradas: [],
+        saidas: [{ id: 1, descricao: 'Compra', valor: 50, origem: 'cartoes', origemId: 9 }],
+        economias: [],
+        nextId: 2,
+      }),
+    );
+    expect(service.carregar()?.saidas[0].origemId).toBe(9);
+
+    localStorage.setItem(
+      'planilha-financeira:v1',
+      JSON.stringify({
+        entradas: [],
+        saidas: [{ id: 1, descricao: 'Compra', valor: 50, origem: 'cartoes', origemId: 0 }],
+        economias: [],
+        nextId: 2,
+      }),
+    );
+    expect(service.carregar()).toBeNull();
   });
 
   it('rejeita listas com lançamentos inválidos', () => {

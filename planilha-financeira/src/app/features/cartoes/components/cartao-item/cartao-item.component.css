@@ -71,7 +71,7 @@
   background: var(--color-surface);
 }
 
-.btn-adicionar-fatura {
+.btn-adicionar-compra {
   width: 100%;
   min-height: 2.5rem;
   margin-bottom: 0.75rem;
@@ -84,11 +84,98 @@
   cursor: pointer;
 }
 
-.btn-adicionar-fatura:hover:not(:disabled) {
+.btn-adicionar-compra:hover {
   background: var(--color-primary-hover);
 }
 
-.btn-adicionar-fatura:disabled {
+.cabecalho-compras {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.cabecalho-compras .btn-adicionar-compra {
+  width: auto;
+  margin: 0.75rem 0 0.5rem;
+}
+
+.modal-compras {
+  width: min(100% - 2rem, 42rem);
+  max-height: min(90vh, 48rem);
+  overflow: auto;
+  padding: 1.5rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 1rem;
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-dialog);
+}
+
+.modal-compras::backdrop {
+  background: var(--color-backdrop);
+}
+
+.modal-compras-cabecalho {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.modal-compras-cabecalho h2 {
+  margin: 0;
+  color: var(--color-economy);
+}
+
+.fechar-modal-compras {
+  min-width: 2.25rem;
+  min-height: 2.25rem;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--color-surface-muted);
+  color: var(--color-text);
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+.descricao-modal-compras {
+  margin: 0.75rem 0 1rem;
+  color: var(--color-text-muted);
+}
+
+.acoes-modal-compras {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  grid-column: 1 / -1;
+}
+
+.acoes-modal-compras button {
+  margin-top: 0.25rem;
+  padding: 0.625rem 1rem;
+  border: none;
+  border-radius: 0.375rem;
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.acoes-modal-compras .btn-concluir-compras {
+  background: var(--color-text-muted);
+}
+
+.acoes-modal-compras button:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+}
+
+.acoes-modal-compras .btn-concluir-compras:hover {
+  background: var(--color-text-subtle);
+}
+
+.acoes-modal-compras button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }

@@ -71,15 +71,6 @@
       </div>
     </div>
   </div>
-  <button
-    type="button"
-    class="btn-adicionar-fatura"
-    (click)="adicionarFatura.emit()"
-    [disabled]="faturaProjetada <= 0"
-  >
-    Adicionar fatura à planilha
-  </button>
-
   <form class="formulario formulario-cartao" (ngSubmit)="aoSalvarCartao()">
     <div class="campo-formulario campo-amplo">
       <label [for]="'nome-cartao-' + cartao.id">Nome do cartão</label>
@@ -138,73 +129,107 @@
     <button type="submit" [disabled]="!podeSalvarCartao">Salvar dados do cartão</button>
   </form>
 
-  <h3>Compras parceladas</h3>
-  <form class="formulario formulario-compra" (ngSubmit)="aoAdicionarCompra()">
-    <div class="campo-formulario">
-      <label [for]="'compra-desc-' + cartao.id">Descrição</label>
-      <input
-        [id]="'compra-desc-' + cartao.id"
-        type="text"
-        name="descricaoCompra"
-        [(ngModel)]="descricaoNovaCompra"
-        placeholder="Ex.: Notebook"
-        required
-      />
+  <div class="cabecalho-compras">
+    <h3>Compras parceladas</h3>
+    <button type="button" class="btn-adicionar-compra" (click)="abrirCadastroCompras()">
+      Adicionar compra
+    </button>
+  </div>
+
+  <dialog
+    *ngIf="modalComprasVisivel"
+    #modalCompras
+    class="modal-compras"
+    aria-modal="true"
+    [attr.aria-labelledby]="'modal-compras-titulo-' + cartao.id"
+    (close)="fecharCadastroCompras()"
+  >
+    <div class="modal-compras-cabecalho">
+      <h2 [id]="'modal-compras-titulo-' + cartao.id">Compras de {{ cartao.nome }}</h2>
+      <button
+        type="button"
+        class="fechar-modal-compras"
+        (click)="fecharCadastroCompras()"
+        aria-label="Fechar cadastro de compras"
+      >
+        ×
+      </button>
     </div>
+    <p class="descricao-modal-compras">
+      Cada compra será adicionada automaticamente à planilha pelo valor da parcela mensal.
+    </p>
+    <form class="formulario formulario-compra" (ngSubmit)="aoAdicionarCompra()">
+      <div class="campo-formulario">
+        <label [for]="'compra-desc-' + cartao.id">Descrição</label>
+        <input
+          [id]="'compra-desc-' + cartao.id"
+          type="text"
+          name="descricaoCompra"
+          [(ngModel)]="descricaoNovaCompra"
+          placeholder="Ex.: Notebook"
+          required
+        />
+      </div>
 
-    <div class="campo-formulario">
-      <label [for]="'compra-valor-' + cartao.id">Valor total</label>
-      <input
-        [id]="'compra-valor-' + cartao.id"
-        type="text"
-        name="valorTotalCompra"
-        appBrlCurrency
-        [(ngModel)]="valorTotalNovaCompra"
-        placeholder="R$ 0,00"
-        inputmode="numeric"
-        required
-      />
-    </div>
+      <div class="campo-formulario">
+        <label [for]="'compra-valor-' + cartao.id">Valor total</label>
+        <input
+          [id]="'compra-valor-' + cartao.id"
+          type="text"
+          name="valorTotalCompra"
+          appBrlCurrency
+          [(ngModel)]="valorTotalNovaCompra"
+          placeholder="R$ 0,00"
+          inputmode="numeric"
+          required
+        />
+      </div>
 
-    <div class="campo-formulario">
-      <label [for]="'compra-parcelas-' + cartao.id">Parcelas</label>
-      <input
-        [id]="'compra-parcelas-' + cartao.id"
-        type="number"
-        name="parcelasCompra"
-        [(ngModel)]="parcelasNovaCompra"
-        min="1"
-        step="1"
-        required
-      />
-    </div>
+      <div class="campo-formulario">
+        <label [for]="'compra-parcelas-' + cartao.id">Parcelas</label>
+        <input
+          [id]="'compra-parcelas-' + cartao.id"
+          type="number"
+          name="parcelasCompra"
+          [(ngModel)]="parcelasNovaCompra"
+          min="1"
+          step="1"
+          required
+        />
+      </div>
 
-    <div class="campo-formulario">
-      <label [for]="'compra-parcela-atual-' + cartao.id">Parcela atual</label>
-      <input
-        [id]="'compra-parcela-atual-' + cartao.id"
-        type="number"
-        name="parcelaAtualCompra"
-        [(ngModel)]="parcelaAtualNovaCompra"
-        min="1"
-        [max]="parcelasNovaCompra"
-        step="1"
-        required
-      />
-    </div>
+      <div class="campo-formulario">
+        <label [for]="'compra-parcela-atual-' + cartao.id">Parcela atual</label>
+        <input
+          [id]="'compra-parcela-atual-' + cartao.id"
+          type="number"
+          name="parcelaAtualCompra"
+          [(ngModel)]="parcelaAtualNovaCompra"
+          min="1"
+          [max]="parcelasNovaCompra"
+          step="1"
+          required
+        />
+      </div>
 
-    <label class="campo-parcela-paga" [for]="'compra-parcela-paga-' + cartao.id">
-      <input
-        [id]="'compra-parcela-paga-' + cartao.id"
-        type="checkbox"
-        name="parcelaAtualPagaCompra"
-        [(ngModel)]="parcelaAtualPagaNovaCompra"
-      />
-      Parcela deste mês já paga
-    </label>
+      <label class="campo-parcela-paga" [for]="'compra-parcela-paga-' + cartao.id">
+        <input
+          [id]="'compra-parcela-paga-' + cartao.id"
+          type="checkbox"
+          name="parcelaAtualPagaCompra"
+          [(ngModel)]="parcelaAtualPagaNovaCompra"
+        />
+        Parcela deste mês já paga
+      </label>
 
-    <button type="submit" [disabled]="!podeAdicionarCompra">Cadastrar compra</button>
-  </form>
+      <div class="acoes-modal-compras">
+        <button type="button" class="btn-concluir-compras" (click)="fecharCadastroCompras()">
+          Concluir
+        </button>
+        <button type="submit" [disabled]="!podeAdicionarCompra">Cadastrar compra</button>
+      </div>
+    </form>
+  </dialog>
 
   <ul class="lista lista-compras" *ngIf="cartao.compras.length > 0; else comprasVazias">
     <li class="item item-compra" *ngFor="let compra of cartao.compras; trackBy: trackByCompra">

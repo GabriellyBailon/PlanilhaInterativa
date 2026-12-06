@@ -1,11 +1,13 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   EventEmitter,
   Input,
   OnChanges,
   Output,
   SimpleChanges,
+  ViewChild,
 } from '@angular/core';
 import { NgFor, NgIf } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -44,12 +46,13 @@ export class CartaoItemComponent implements OnChanges {
   @Input() classeLimite = 'saldo-alerta';
   @Input() limiteComprometido = 0;
   @Input() faturaProjetada = 0;
+  @Input() abrirModalCompras = false;
 
   @Output() atualizarCartao = new EventEmitter<NovoCartao>();
   @Output() removerCartao = new EventEmitter<void>();
   @Output() adicionarCompra = new EventEmitter<NovaCompraCartao>();
   @Output() removerCompra = new EventEmitter<CompraCartao>();
-  @Output() adicionarFatura = new EventEmitter<void>();
+  @Output() modalComprasFechado = new EventEmitter<void>();
 
   readonly nomeMaximo = NOME_CARTAO_MAXIMO;
 
@@ -62,6 +65,14 @@ export class CartaoItemComponent implements OnChanges {
   parcelasNovaCompra = 1;
   parcelaAtualNovaCompra = 1;
   parcelaAtualPagaNovaCompra = false;
+  private modalComprasManual = false;
+
+  @ViewChild('modalCompras')
+  set modalCompras(dialogo: ElementRef<HTMLDialogElement> | undefined) {
+    if (dialogo && !dialogo.nativeElement.open) {
+      dialogo.nativeElement.showModal();
+    }
+  }
 
   get vencimentoPassou(): boolean {
     return this.cartao.diaVencimento < new Date().getDate();
@@ -90,6 +101,10 @@ export class CartaoItemComponent implements OnChanges {
       this.parcelaAtualNovaCompra,
       this.parcelaAtualPagaNovaCompra,
     );
+  }
+
+  get modalComprasVisivel(): boolean {
+    return this.abrirModalCompras || this.modalComprasManual;
   }
 
   get percentualFatura(): number {
@@ -146,6 +161,15 @@ export class CartaoItemComponent implements OnChanges {
     this.parcelasNovaCompra = 1;
     this.parcelaAtualNovaCompra = 1;
     this.parcelaAtualPagaNovaCompra = false;
+  }
+
+  abrirCadastroCompras(): void {
+    this.modalComprasManual = true;
+  }
+
+  fecharCadastroCompras(): void {
+    this.modalComprasManual = false;
+    this.modalComprasFechado.emit();
   }
 
   trackByCompra(_index: number, compra: CompraCartao): number {
