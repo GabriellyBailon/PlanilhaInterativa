@@ -1,0 +1,205 @@
+<main class="pagina-simulador">
+  <header class="cabecalho-simulador">
+    <p class="sobretitulo">Ferramenta de simulação</p>
+    <h1>Simulador de empréstimos</h1>
+    <p class="introducao">
+      Informe os valores para estimar o custo do empréstimo e, se quiser, simular a antecipação
+      de parcelas. Não é necessário cadastrar um empréstimo.
+    </p>
+  </header>
+
+  <p class="aviso-simulacao" role="note">
+    <strong>Atenção:</strong> todos os valores e resultados desta ferramenta são apenas
+    simulações estimadas. Não representam proposta, cotação ou valor oficial de nenhuma
+    instituição financeira. Confirme as condições e os valores reais diretamente com o credor.
+    Simular não cadastra nem altera empréstimos.
+  </p>
+
+  <section class="secao-entradas" aria-labelledby="dados-simulacao-titulo">
+    <div class="titulo-secao">
+      <h2 id="dados-simulacao-titulo">Dados para a simulação</h2>
+      <p>Preencha os valores conhecidos; os resultados são atualizados automaticamente.</p>
+    </div>
+    <div class="formulario-simulacao">
+      <div class="campo">
+        <label for="valor-inicial-simulacao">Valor inicial antes do IOF</label>
+        <input
+          id="valor-inicial-simulacao"
+          type="text"
+          name="valorInicialSimulacao"
+          appBrlCurrency
+          [(ngModel)]="valorInicial"
+          placeholder="R$ 0,00"
+          inputmode="numeric"
+        />
+      </div>
+      <div class="campo">
+        <label for="valor-parcela-simulacao">Valor da parcela mensal</label>
+        <input
+          id="valor-parcela-simulacao"
+          type="text"
+          name="valorParcelaSimulacao"
+          appBrlCurrency
+          [(ngModel)]="valorParcela"
+          placeholder="R$ 0,00"
+          inputmode="numeric"
+        />
+      </div>
+      <div class="campo">
+        <label for="parcelas-simulacao">Total de parcelas</label>
+        <input
+          id="parcelas-simulacao"
+          type="number"
+          name="parcelasSimulacao"
+          [(ngModel)]="parcelas"
+          min="1"
+          step="1"
+        />
+      </div>
+      <div class="campo">
+        <label for="parcelas-pagas-simulacao">Parcelas já pagas</label>
+        <input
+          id="parcelas-pagas-simulacao"
+          type="number"
+          name="parcelasPagasSimulacao"
+          [(ngModel)]="parcelasPagas"
+          min="0"
+          [max]="parcelas"
+          step="1"
+        />
+      </div>
+      <div class="campo">
+        <label for="vencimento-simulacao">Dia de vencimento</label>
+        <input
+          id="vencimento-simulacao"
+          type="number"
+          name="vencimentoSimulacao"
+          [(ngModel)]="diaVencimento"
+          min="1"
+          max="31"
+          step="1"
+        />
+      </div>
+    </div>
+  </section>
+
+  <p *ngIf="!emprestimoSimulado" class="mensagem-inicial">
+    Informe um valor inicial e uma parcela maiores que zero, além de uma quantidade válida de
+    parcelas, para ver as estimativas.
+  </p>
+
+  <ng-container *ngIf="emprestimoSimulado as emprestimo">
+    <section class="secao-resultados" aria-labelledby="resultados-simulacao-titulo">
+      <div class="titulo-secao">
+        <h2 id="resultados-simulacao-titulo">Resultados estimados</h2>
+        <p>Os cálculos usam o valor inicial, as parcelas e as condições que você informou.</p>
+      </div>
+      <dl class="grade-resultados">
+        <div class="resultado">
+          <dt>IOF estimado</dt>
+          <dd>{{ emprestimo.iof | brl }}</dd>
+        </div>
+        <div class="resultado">
+          <dt>Valor financiado com IOF</dt>
+          <dd>{{ emprestimo.valorContratado | brl }}</dd>
+        </div>
+        <div class="resultado">
+          <dt>Total das parcelas</dt>
+          <dd>{{ totalEstimado | brl }}</dd>
+        </div>
+        <div class="resultado">
+          <dt>Juros totais estimados</dt>
+          <dd>{{ jurosEstimados | brl }}</dd>
+        </div>
+        <div class="resultado">
+          <dt>Saldo estimado das parcelas restantes</dt>
+          <dd>{{ saldoEstimado | brl }}</dd>
+        </div>
+        <div class="resultado">
+          <dt>Parcelas restantes</dt>
+          <dd>{{ parcelasRestantes }}</dd>
+        </div>
+        <div class="resultado resultado-amplo">
+          <dt>Taxa mensal efetiva estimada</dt>
+          <dd *ngIf="taxaMensalEstimada !== null">
+            {{ taxaMensalEstimada | percent: '1.2-2' }} ao mês
+          </dd>
+          <dd *ngIf="taxaMensalEstimada === null">Não estimável com estes valores</dd>
+        </div>
+      </dl>
+      <p class="nota-calculo">
+        O IOF usa uma regra simplificada para pessoa física: 0,38% mais 0,0082% ao dia, com
+        limite de 365 dias. O saldo estimado considera somente o valor nominal das parcelas em
+        aberto; juros futuros e amortizações não são calculados separadamente.
+      </p>
+    </section>
+
+    <section class="secao-adiantamento" aria-labelledby="adiantamento-titulo">
+      <div class="titulo-secao">
+        <h2 id="adiantamento-titulo">Simular adiantamento de parcelas</h2>
+        <p>Compare a antecipação das próximas parcelas ou das últimas para reduzir o prazo.</p>
+      </div>
+      <div class="controles-adiantamento" *ngIf="parcelasRestantes > 0">
+        <div class="campo">
+          <label for="posicao-adiantamento-simulacao">Parcelas a antecipar</label>
+          <select
+            id="posicao-adiantamento-simulacao"
+            name="posicaoAdiantamentoSimulacao"
+            [(ngModel)]="posicaoParcelasAdiantadas"
+          >
+            <option value="proximas">Próximas parcelas a vencer</option>
+            <option value="ultimas">Últimas parcelas (reduzir prazo)</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="quantidade-adiantamento-simulacao">Quantidade de parcelas</label>
+          <input
+            id="quantidade-adiantamento-simulacao"
+            type="number"
+            name="quantidadeAdiantamentoSimulacao"
+            [(ngModel)]="quantidadeParcelasAdiantadas"
+            min="1"
+            [max]="parcelasRestantes"
+            step="1"
+          />
+        </div>
+      </div>
+
+      <p *ngIf="parcelasRestantes === 0" class="nota-calculo">
+        Não há parcelas restantes para antecipar nesta simulação.
+      </p>
+      <p *ngIf="parcelasRestantes > 0 && taxaMensalEstimada === null" class="aviso-taxa">
+        Não é possível estimar o adiantamento porque a taxa mensal de juros não pôde ser
+        estimada com estes valores.
+      </p>
+      <ng-container *ngIf="taxaMensalEstimada !== null && parcelasRestantes > 0">
+        <p class="nota-calculo">
+          Para a parcela não paga do mês atual, o desconto considera os dias até o vencimento.
+          Se o vencimento já passou, essa parcela não recebe desconto.
+        </p>
+        <dl *ngIf="simulacaoAdiantamento as adiantamento" class="grade-resultados grade-adiantamento">
+          <div class="resultado">
+            <dt>Valor estimado para antecipar agora</dt>
+            <dd>{{ adiantamento.valorParaAntecipar | brl }}</dd>
+          </div>
+          <div class="resultado">
+            <dt>Parcelas restantes após antecipar</dt>
+            <dd>{{ adiantamento.parcelasRestantes }}</dd>
+          </div>
+          <div class="resultado">
+            <dt>Total estimado após antecipação</dt>
+            <dd>{{ adiantamento.novoTotalEstimado | brl }}</dd>
+          </div>
+          <div class="resultado">
+            <dt>Economia estimada</dt>
+            <dd>{{ adiantamento.economiaEstimada | brl }}</dd>
+          </div>
+        </dl>
+        <p *ngIf="!simulacaoAdiantamento" class="aviso-taxa" role="alert">
+          Informe uma quantidade inteira entre 1 e {{ parcelasRestantes }} parcelas para
+          calcular o adiantamento.
+        </p>
+      </ng-container>
+    </section>
+  </ng-container>
+</main>

@@ -23,6 +23,13 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'simulador-emprestimos',
+    loadComponent: () =>
+      import('./features/emprestimos/pages/simulador-emprestimos-page.component').then(
+        (module) => module.SimuladorEmprestimosPageComponent,
+      ),
+  },
+  {
     path: 'saude-financeira',
     loadComponent: () =>
       import('./features/saude-financeira/pages/saude-financeira-page.component').then(

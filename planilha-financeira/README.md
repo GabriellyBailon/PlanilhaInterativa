@@ -2,7 +2,7 @@
 
 Aplicação Angular para controle de entradas (ganhos), economias e saídas (gastos), com formatação em Real brasileiro, saldo e gráfico de pizza por categoria. Também inclui o gerenciamento de cartões de crédito e empréstimos, além de uma página de saúde financeira.
 
-O menu alterna entre **Planilha**, **Cartões**, **Empréstimos** e **Saúde financeira** e permite escolher o tema da interface: fica na lateral em telas maiores e no topo em telas menores.
+O menu alterna entre **Planilha**, **Cartões**, **Empréstimos**, **Simulador de empréstimos** e **Saúde financeira** e permite escolher o tema da interface: fica na lateral em telas maiores e no topo em telas menores.
 
 ### Tema da interface
 
@@ -69,6 +69,13 @@ O nome da planilha aceita até **80 caracteres**. Para exportar, informe um nome
 - O aviso de simulação é destacado no modal: os valores são estimativas baseadas nos dados informados, não uma proposta ou cotação de quitação; confirme o valor real com a instituição financeira. Simular não altera o empréstimo cadastrado
 - Os campos de edição aparecem ao selecionar **Editar empréstimo**; a edição pode ser cancelada sem salvar. **Marcar parcela paga** avança o contador até o total de parcelas. Empréstimos podem ser removidos e todos os registros podem ser apagados, com confirmação nas exclusões
 - Os empréstimos são salvos no navegador em uma chave separada dos cartões e da planilha (`emprestimos:v1`). Registros antigos sem os campos de IOF usam o valor contratado salvo como valor inicial; ao carregar, o app calcula o IOF e atualiza o valor contratado usado nos cálculos
+
+### Simulador de empréstimos
+
+- Página independente em `/simulador-emprestimos` para estimar um empréstimo sem cadastrá-lo nem alterar os dados existentes
+- Informe o valor inicial antes do IOF, a parcela mensal, o total de parcelas, quantas já foram pagas e o dia de vencimento. A página estima o IOF, o valor financiado, o total das parcelas, os juros, o saldo restante e a taxa mensal efetiva quando calculável
+- Também permite simular a antecipação das próximas ou das últimas parcelas, com quantidade configurável e estimativa de valor para antecipar, novo total e economia, usando as mesmas regras da simulação disponível nos empréstimos cadastrados
+- Um aviso destacado deixa explícito que todos os valores são apenas simulações, não são proposta ou cotação oficial e devem ser confirmados com a instituição financeira. Simular não persiste dados
 
 ### Saúde financeira
 

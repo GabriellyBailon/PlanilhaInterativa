@@ -1,0 +1,180 @@
+.pagina-simulador {
+  width: min(100%, 68rem);
+  margin: 0 auto;
+  padding: 2rem 1.5rem 3rem;
+  color: var(--color-text);
+}
+
+.cabecalho-simulador,
+.titulo-secao {
+  text-align: center;
+}
+
+.cabecalho-simulador {
+  max-width: 48rem;
+  margin: 0 auto 1.25rem;
+}
+
+.sobretitulo {
+  margin: 0 0 0.5rem;
+  color: var(--color-primary);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.cabecalho-simulador h1 {
+  margin: 0;
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+}
+
+.introducao,
+.titulo-secao p {
+  color: var(--color-text-muted);
+  line-height: 1.6;
+}
+
+.introducao {
+  margin: 0.75rem auto 0;
+}
+
+.aviso-simulacao {
+  max-width: 56rem;
+  margin: 0 auto 1.5rem;
+  padding: 1rem 1.25rem;
+  border: 2px solid var(--color-warning);
+  border-radius: var(--radius-control);
+  background: var(--color-warning-surface);
+  color: var(--color-warning);
+  line-height: 1.6;
+}
+
+.secao-entradas,
+.secao-resultados,
+.secao-adiantamento {
+  margin: 0 auto 1.25rem;
+  padding: 1.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.titulo-secao h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.titulo-secao p {
+  margin: 0.5rem 0 1.25rem;
+  font-size: 0.9rem;
+}
+
+.formulario-simulacao,
+.controles-adiantamento {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 1rem;
+}
+
+.campo {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.campo label {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.campo input,
+.campo select {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.mensagem-inicial,
+.nota-calculo,
+.aviso-taxa {
+  line-height: 1.6;
+}
+
+.mensagem-inicial {
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.grade-resultados {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.resultado {
+  min-width: 0;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-muted);
+}
+
+.resultado dt {
+  margin-bottom: 0.4rem;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+}
+
+.resultado dd {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.resultado-amplo {
+  grid-column: 1 / -1;
+}
+
+.nota-calculo {
+  margin: 1rem 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+}
+
+.controles-adiantamento {
+  margin-bottom: 1rem;
+}
+
+.grade-adiantamento {
+  margin-top: 1rem;
+}
+
+.aviso-taxa {
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--color-warning);
+  border-radius: var(--radius-control);
+  background: var(--color-warning-surface);
+  color: var(--color-warning);
+}
+
+@media (max-width: 480px) {
+  .pagina-simulador {
+    padding: 1.5rem 1rem 2rem;
+  }
+
+  .secao-entradas,
+  .secao-resultados,
+  .secao-adiantamento {
+    padding: 1rem;
+  }
+}

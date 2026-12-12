@@ -4,12 +4,12 @@ Este documento descreve como o Planejador de Finanças está organizado hoje e c
 
 ## Visão geral
 
-A aplicação é uma SPA Angular 19 baseada em componentes standalone. O ponto de entrada registra o locale `pt-BR`, configura `LOCALE_ID` e `DEFAULT_CURRENCY_CODE` como `BRL` e monta o componente raiz. O shell exibe o menu das ferramentas e o roteador carrega a planilha, os cartões, os empréstimos ou a saúde financeira sob demanda.
+A aplicação é uma SPA Angular 19 baseada em componentes standalone. O ponto de entrada registra o locale `pt-BR`, configura `LOCALE_ID` e `DEFAULT_CURRENCY_CODE` como `BRL` e monta o componente raiz. O shell exibe o menu das ferramentas e o roteador carrega a planilha, os cartões, os empréstimos, o simulador de empréstimos ou a saúde financeira sob demanda.
 
 ```text
 main.ts
   └── AppComponent
-        ├── MenuPrincipalComponent (Planilha, Cartões, Empréstimos e Saúde financeira)
+        ├── MenuPrincipalComponent (Planilha, Cartões, Empréstimos, Simulador de empréstimos e Saúde financeira)
         └── RouterOutlet
               ├── PlanilhaPageComponent (rota inicial lazy-loaded)
               │     ├── PlanilhaFacade
@@ -21,6 +21,7 @@ main.ts
               ├── EmprestimosPageComponent (rota /emprestimos lazy-loaded)
               │     ├── EmprestimosFacade
               │     └── EmprestimoItemComponent (um empréstimo por instância, repetível)
+              ├── SimuladorEmprestimosPageComponent (rota /simulador-emprestimos lazy-loaded)
               └── SaudeFinanceiraPageComponent (rota /saude-financeira lazy-loaded)
                     ├── PlanilhaStorageService
                     ├── CartoesStorageService
@@ -47,9 +48,9 @@ git diff 5c1042c671b9429cce81f27ca958a5aeda3d128e..HEAD -- planilha-financeira/s
 | Área | Responsabilidade |
 |---|---|
 | `src/main.ts` e `src/app/app.config.ts` | Inicialização Angular, locale e configurações globais |
-| `src/app/app.routes.ts` e `src/app/app.config.ts` | Rotas lazy-loaded da planilha, cartões, empréstimos e saúde financeira, fallback e configuração global do roteador |
+| `src/app/app.routes.ts` e `src/app/app.config.ts` | Rotas lazy-loaded da planilha, cartões, empréstimos, simulador de empréstimos e saúde financeira, fallback e configuração global do roteador |
 | `src/app/app.component.ts` | Componente raiz; menu das ferramentas e `RouterOutlet` |
-| `src/app/shared/components/menu-principal/` | Navegação entre Planilha, Cartões, Empréstimos e Saúde financeira e seleção do tema |
+| `src/app/shared/components/menu-principal/` | Navegação entre Planilha, Cartões, Empréstimos, Simulador de empréstimos e Saúde financeira e seleção do tema |
 | `src/app/shared/services/theme.service.ts` | Preferência de tema, persistência e sincronização com a aparência do sistema |
 | `src/app/features/planilha/pages/` | Eventos e estado transitório da interface, diálogos, operações de arquivo e composição dos componentes |
 | `src/app/features/planilha/data-access/planilha.facade.ts` | Estado da planilha, regras de aplicação, cálculos derivados e coordenação da persistência |
@@ -61,7 +62,7 @@ git diff 5c1042c671b9429cce81f27ca958a5aeda3d128e..HEAD -- planilha-financeira/s
 | `src/app/features/cartoes/components/cartao-item/` | Cartão individual: dados, compras parceladas e emissão de ações para a página |
 | `src/app/features/cartoes/domain/` | Modelos e cálculos puros de limite, fatura, vencimento e compras parceladas |
 | `src/app/features/cartoes/data-access/` | Fachada e persistência isolada em `localStorage` (`cartoes-credito:v1`) |
-| `src/app/features/emprestimos/pages/` | Cadastro, resumo, filtros de visualização e ordenação e composição dos componentes |
+| `src/app/features/emprestimos/pages/` | Cadastro, resumo, filtros de visualização e ordenação e simulador independente de empréstimos |
 | `src/app/features/emprestimos/components/emprestimo-item/` | Empréstimo individual: resumo do IOF, modais de cronograma e simulação, edição sob demanda e ações de parcela |
 | `src/app/features/emprestimos/domain/` | Modelo, validações e cálculos de IOF, saldo, cronograma, total pago, taxa mensal e antecipação |
 | `src/app/features/emprestimos/data-access/` | Fachada e persistência isolada em `localStorage` (`emprestimos:v1`), incluindo normalização de registros antigos |
@@ -119,6 +120,8 @@ Na leitura do armazenamento, compras antigas sem os novos campos são normalizad
 ### Empréstimos
 
 `EmprestimosPageComponent` compõe um `EmprestimoItemComponent` por empréstimo e encaminha cadastro, edição, avanço de parcela, remoção e limpeza para `EmprestimosFacade`. A facade valida o valor inicial e o prazo, calcula o IOF e forma o valor contratado com IOF antes de persistir pela `EmprestimosStorageService` na chave `emprestimos:v1`; os cálculos ficam em `domain/emprestimo-calculos.ts`. O modelo guarda credor, valor inicial, IOF, valor contratado total, valor da parcela, quantidade total, quantidade paga e dia de vencimento.
+
+`SimuladorEmprestimosPageComponent` reutiliza os mesmos cálculos de domínio para estimar um empréstimo informado na própria página e simular antecipações sem ler nem gravar o cadastro persistido. A interface destaca que todos os resultados são estimativas e não representam uma proposta ou cotação oficial.
 
 Cada empréstimo com parcelas em aberto mantém uma única saída vinculada à planilha, no valor da parcela mensal. Alterações atualizam o mesmo lançamento; quitar, remover ou limpar os empréstimos remove as saídas correspondentes.
 
