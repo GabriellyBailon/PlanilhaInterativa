@@ -10,6 +10,6 @@
 
 @media (max-width: 768px) {
   .layout-aplicacao {
-    grid-template-columns: minmax(0, 1fr);
+    display: block;
   }
 }

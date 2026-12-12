@@ -1,3 +1,4 @@
+import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, HostBinding, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { ThemeService } from '../../services/theme.service';
@@ -11,7 +12,9 @@ import { ThemeService } from '../../services/theme.service';
 })
 export class MenuPrincipalComponent {
   readonly theme = inject(ThemeService);
-  menuAberto = true;
+  private readonly mobileViewport =
+    inject(DOCUMENT).defaultView?.matchMedia('(max-width: 768px)') ?? null;
+  menuAberto = !this.mobileViewport?.matches;
 
   @HostBinding('class.menu-fechado')
   get menuFechado(): boolean {

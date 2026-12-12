@@ -2,12 +2,23 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { MenuPrincipalComponent } from './menu-principal.component';
 
+function mockMobileViewport(matches: boolean): void {
+  const matchMedia = window.matchMedia.bind(window);
+  const mobileViewport = matchMedia('(max-width: 768px)');
+  spyOnProperty(mobileViewport, 'matches', 'get').and.returnValue(matches);
+  spyOn(window, 'matchMedia').and.callFake((query) =>
+    query === '(max-width: 768px)' ? mobileViewport : matchMedia(query),
+  );
+}
+
 describe('Menu principal das ferramentas', () => {
   afterEach(() => {
     localStorage.removeItem('planilha-financeira:theme');
   });
 
   it('exibe o botão Home e os atalhos das ferramentas', async () => {
+    mockMobileViewport(false);
+
     await TestBed.configureTestingModule({
       imports: [MenuPrincipalComponent],
       providers: [provideRouter([])],
@@ -32,7 +43,28 @@ describe('Menu principal das ferramentas', () => {
     ]);
   });
 
+  it('inicia com o menu oculto em telas mobile', async () => {
+    mockMobileViewport(true);
+
+    await TestBed.configureTestingModule({
+      imports: [MenuPrincipalComponent],
+      providers: [provideRouter([])],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(MenuPrincipalComponent);
+    fixture.detectChanges();
+
+    expect(
+      (fixture.nativeElement.querySelector('#menu-ferramentas') as HTMLElement).hidden,
+    ).toBeTrue();
+    expect(
+      (fixture.nativeElement.querySelector('.botao-menu-flutuante') as HTMLButtonElement).hidden,
+    ).toBeFalse();
+  });
+
   it('permite ocultar e reabrir o menu', async () => {
+    mockMobileViewport(false);
+
     await TestBed.configureTestingModule({
       imports: [MenuPrincipalComponent],
       providers: [provideRouter([])],
@@ -64,6 +96,8 @@ describe('Menu principal das ferramentas', () => {
   });
 
   it('permite escolher e persiste uma das três opções de tema', async () => {
+    mockMobileViewport(false);
+
     await TestBed.configureTestingModule({
       imports: [MenuPrincipalComponent],
       providers: [provideRouter([])],
